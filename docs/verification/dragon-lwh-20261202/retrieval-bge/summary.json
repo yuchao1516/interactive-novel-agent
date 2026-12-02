@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "mode": "retrieval-only; no generation model called",
+  "dataset": "data\\dragon_authorized_cases_lwh.json",
+  "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+  "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+  "embedding": "BAAI/bge-small-zh-v1.5@26478543676740eb665f803ca07f3f7f478857c8",
+  "top_k": 5,
+  "memory_count": 21,
+  "answerable_cases": 30,
+  "recall_at_k": 1.0,
+  "mrr": 0.9361111111111111,
+  "python": "3.12.7",
+  "cases_file": "cases.csv",
+  "limitation": "This measures retrieval only; refusal behavior and answer correctness require a generation evaluation."
+}
