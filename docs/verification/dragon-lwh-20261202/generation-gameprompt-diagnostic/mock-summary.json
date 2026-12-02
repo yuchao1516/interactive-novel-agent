@@ -1,0 +1,70 @@
+{
+  "status": "complete",
+  "backend": "mock",
+  "requested_model": "mock-rules-v1",
+  "embedding": "BAAI/bge-small-zh-v1.5@26478543676740eb665f803ca07f3f7f478857c8",
+  "methods": [
+    "M0",
+    "M2",
+    "M3"
+  ],
+  "cases_per_class": 6,
+  "case_ids": [
+    "dragon-authorized-021",
+    "dragon-authorized-029",
+    "dragon-authorized-019",
+    "dragon-authorized-004",
+    "dragon-authorized-013",
+    "dragon-authorized-007",
+    "dragon-authorized-035",
+    "dragon-authorized-031",
+    "dragon-authorized-032",
+    "dragon-authorized-033",
+    "dragon-authorized-034"
+  ],
+  "case_results": {
+    "M0": {
+      "answerable": {
+        "n": 6,
+        "heuristic_correct": 0
+      },
+      "abstention": {
+        "n": 5,
+        "heuristic_correct": 0
+      }
+    },
+    "M2": {
+      "answerable": {
+        "n": 6,
+        "heuristic_correct": 0
+      },
+      "abstention": {
+        "n": 5,
+        "heuristic_correct": 0
+      }
+    },
+    "M3": {
+      "answerable": {
+        "n": 6,
+        "heuristic_correct": 0
+      },
+      "abstention": {
+        "n": 5,
+        "heuristic_correct": 0
+      }
+    }
+  },
+  "meter": {
+    "calls": 33,
+    "max_calls": 36,
+    "budget_cny": 1.0,
+    "reserved_cny": 0.28629440000000006,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usage_estimate_cny": 0.0
+  },
+  "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+  "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+  "python": "3.12.7",
+  "generation_heuristic_limit": "Substring answer and refusal-marker heuristic; manual semantic review is required."
+}

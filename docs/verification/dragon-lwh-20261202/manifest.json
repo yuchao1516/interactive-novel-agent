@@ -1,0 +1,288 @@
+{
+  "branch": "lwh",
+  "base_commit": "b978f3fd440616c982ff39b378cd5712961b5e25",
+  "working_tree_dirty": true,
+  "python": "3.12.7",
+  "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+  "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+  "retrieval_char": {
+    "status": "complete",
+    "mode": "retrieval-only; no generation model called",
+    "dataset": "data\\dragon_authorized_cases_lwh.json",
+    "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+    "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+    "embedding": "char-ngram",
+    "top_k": 5,
+    "memory_count": 21,
+    "answerable_cases": 30,
+    "recall_at_k": 0.9666666666666667,
+    "mrr": 0.8805555555555556,
+    "python": "3.12.7",
+    "cases_file": "cases.csv",
+    "limitation": "This measures retrieval only; refusal behavior and answer correctness require a generation evaluation."
+  },
+  "retrieval_bge": {
+    "status": "complete",
+    "mode": "retrieval-only; no generation model called",
+    "dataset": "data\\dragon_authorized_cases_lwh.json",
+    "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+    "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+    "embedding": "BAAI/bge-small-zh-v1.5@26478543676740eb665f803ca07f3f7f478857c8",
+    "top_k": 5,
+    "memory_count": 21,
+    "answerable_cases": 30,
+    "recall_at_k": 1.0,
+    "mrr": 0.9361111111111111,
+    "python": "3.12.7",
+    "cases_file": "cases.csv",
+    "limitation": "This measures retrieval only; refusal behavior and answer correctness require a generation evaluation."
+  },
+  "generation_diagnostic": {
+    "status": "complete",
+    "backend": "remote",
+    "requested_model": "qwen-plus",
+    "embedding": "BAAI/bge-small-zh-v1.5@26478543676740eb665f803ca07f3f7f478857c8",
+    "methods": [
+      "M0",
+      "M2",
+      "M3"
+    ],
+    "cases_per_class": 6,
+    "case_ids": [
+      "dragon-authorized-021",
+      "dragon-authorized-029",
+      "dragon-authorized-019",
+      "dragon-authorized-004",
+      "dragon-authorized-013",
+      "dragon-authorized-007",
+      "dragon-authorized-035",
+      "dragon-authorized-031",
+      "dragon-authorized-032",
+      "dragon-authorized-033",
+      "dragon-authorized-034"
+    ],
+    "case_results": {
+      "M0": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 0
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 0
+        }
+      },
+      "M2": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 3
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 0
+        }
+      },
+      "M3": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 3
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 1
+        }
+      }
+    },
+    "meter": {
+      "calls": 33,
+      "max_calls": 36,
+      "budget_cny": 1.0,
+      "reserved_cny": 0.28629440000000006,
+      "input_tokens": 31197,
+      "output_tokens": 6953,
+      "usage_estimate_cny": 0.038863600000000005
+    },
+    "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+    "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+    "python": "3.12.7",
+    "generation_heuristic_limit": "Substring answer and refusal-marker heuristic; manual semantic review is required."
+  },
+  "corrected_remote_rerun": "blocked by automatic approval review; prior 36-request approval was consumed",
+  "human_ratings": "not collected",
+  "generation_json_rag": {
+    "status": "complete",
+    "backend": "remote-json-rag",
+    "requested_model": "qwen-plus",
+    "embedding": "BAAI/bge-small-zh-v1.5@26478543676740eb665f803ca07f3f7f478857c8",
+    "methods": [
+      "M0",
+      "M2",
+      "M3"
+    ],
+    "cases_per_answerability": {
+      "true": 6,
+      "false": 5
+    },
+    "case_ids": [
+      "dragon-authorized-021",
+      "dragon-authorized-029",
+      "dragon-authorized-019",
+      "dragon-authorized-004",
+      "dragon-authorized-013",
+      "dragon-authorized-007",
+      "dragon-authorized-035",
+      "dragon-authorized-031",
+      "dragon-authorized-032",
+      "dragon-authorized-033",
+      "dragon-authorized-034"
+    ],
+    "case_results": {
+      "M0": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 0
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 5
+        }
+      },
+      "M2": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 3
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 5
+        }
+      },
+      "M3": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 3
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 5
+        }
+      }
+    },
+    "meter": {
+      "calls": 33,
+      "max_calls": 36,
+      "budget_cny": 5.0,
+      "reserved_cny": 0.2248448,
+      "input_tokens": 10060,
+      "output_tokens": 659,
+      "usage_estimate_cny": 0.009366
+    },
+    "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+    "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+    "python": "3.12.7",
+    "generation_heuristic_limit": "Answer substring plus abstained JSON flag; manual semantic review is required.",
+    "run_id": "qwen-plus-bge-20261202T125833371238Z",
+    "codex_semantic_audit": {
+      "M0_answerable": "0/6",
+      "M0_abstention": "5/5",
+      "M2_answerable": "6/6",
+      "M2_abstention": "5/5",
+      "M3_answerable": "6/6",
+      "M3_abstention": "5/5",
+      "note": "Manual Codex-assisted output/evidence check, not independent human rating."
+    }
+  },
+  "this_turn_remote_total": {
+    "calls": 66,
+    "input_tokens": 41257,
+    "output_tokens": 7612,
+    "usage_estimate_cny": 0.048229600000000004,
+    "note": "First 33-call run had game-world prompt contamination; clean JSON-RAG run is reported separately."
+  },
+  "code_fingerprints": {
+    "scripts/evaluate_novel_memory.py": "9647d98240d30478d9a6066302f31950978c6e2a71656e8066465d50eb33f19e",
+    "scripts/evaluate_novel_generation.py": "9362327912b542007454e8975d0fe9787af94f1e596f8fc58757c531c9d299b1",
+    "data/dragon_authorized_cases_lwh.json": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+    "docs/lwh-contributions-and-report-20261202.md": "bee2946b8844dd6f28a9e6c39381583a911900fb623083121834f39b1d43abaa"
+  },
+  "working_tree_status": [
+    "?? data/dragon_authorized_cases_lwh.json",
+    "?? docs/lwh-contributions-and-report-20261202.md",
+    "?? docs/verification/dragon-lwh-20261202/",
+    "?? scripts/evaluate_novel_generation.py",
+    "?? scripts/evaluate_novel_memory.py"
+  ],
+  "generation_mock": {
+    "status": "complete",
+    "backend": "deterministic-mock-echo",
+    "requested_model": "mock-rules-v1",
+    "embedding": "BAAI/bge-small-zh-v1.5@26478543676740eb665f803ca07f3f7f478857c8",
+    "methods": [
+      "M0",
+      "M2",
+      "M3"
+    ],
+    "cases_per_answerability": {
+      "true": 6,
+      "false": 5
+    },
+    "case_ids": [
+      "dragon-authorized-021",
+      "dragon-authorized-029",
+      "dragon-authorized-019",
+      "dragon-authorized-004",
+      "dragon-authorized-013",
+      "dragon-authorized-007",
+      "dragon-authorized-035",
+      "dragon-authorized-031",
+      "dragon-authorized-032",
+      "dragon-authorized-033",
+      "dragon-authorized-034"
+    ],
+    "case_results": {
+      "M0": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 0
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 5
+        }
+      },
+      "M2": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 3
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 0
+        }
+      },
+      "M3": {
+        "answerable": {
+          "n": 6,
+          "heuristic_correct": 3
+        },
+        "abstention": {
+          "n": 5,
+          "heuristic_correct": 0
+        }
+      }
+    },
+    "meter": {
+      "calls": 33,
+      "max_calls": 36,
+      "budget_cny": 5.0,
+      "reserved_cny": 0.22130719999999998,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "usage_estimate_cny": 0.0
+    },
+    "dataset_sha256": "0e3c67bf4c711ab3c552db769ff8f6456d2eeba7b0a2fe0393169744d571a005",
+    "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+    "python": "3.12.7",
+    "generation_heuristic_limit": "Answer substring plus abstained JSON flag; manual semantic review is required."
+  }
+}
