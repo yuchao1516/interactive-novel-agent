@@ -1,0 +1,77 @@
+[
+  {
+    "id": "castle",
+    "name": "迷雾古堡",
+    "genre": "悬疑调查",
+    "setting": "海湾尽头的格林堡在暴风雨之夜关闭了吊桥。家族正在销毁潮汐税账，钟声却比往常提早了一次。",
+    "opening": "雨沿着彩窗淌下。守档人艾琳把一盏灯搁在门厅地上，侧耳听着空无一人的钟楼。她说，今夜的第一声钟响，早了整整七分钟。",
+    "locations": {"entry": "古堡大厅", "search": "钟楼", "vault": "档案室"},
+    "connections": [["entry", "search"], ["entry", "vault"]],
+    "characters": {
+      "lead": {"name": "沈砚", "personality": "审慎，先核对证据再下结论", "background": "受邀检查潮汐税账的文书", "goal": "追查失窃账册", "at": "entry"},
+      "alternate": {"name": "洛霜", "personality": "寡言，善于读懂机械结构", "background": "修理钟楼的工匠", "goal": "找出钟声提前的原因", "at": "entry"},
+      "guide": {"name": "艾琳", "personality": "谨慎，说话直接，只展示有凭据的信息", "background": "古堡最后一位守档人", "goal": "留下可以公开核验的记录", "at": "entry"}
+    },
+    "key": "黄铜钥匙",
+    "clue": "潮汐账册",
+    "main": "查清潮汐账册失窃案",
+    "side": "替守档人封存副本",
+    "secret": "银鸥是税账的密押",
+    "secret_aliases": ["银鸥"],
+    "secret_owner": "alternate",
+    "search_event": "钟楼齿轮后藏着黄铜钥匙，齿轮上刻有一道回环纹。",
+    "clue_event": "档案室的夹层里有一本潮汐账册，页角留下了午夜借阅记录。",
+    "greeting": "门锁很久没人碰过了。你若找到东西，回来给我看。",
+    "evidence_reply": "这份证据留下了可追查的记录。我会把它登记下来。"
+  },
+  {
+    "id": "starship",
+    "name": "星舰危机",
+    "genre": "科幻协作",
+    "setting": "迁航舰「寒泉」失去姿态控制。工程组切断了核心舱通路，所有人只有一次把故障链证据交回控制台的机会。",
+    "opening": "导航屏上，寒泉舰的影子缓慢偏离航线。值班官纪遥没有抬头，只说推进器延误了七秒，每一秒都被广播重复了一遍。",
+    "locations": {"entry": "控制室", "search": "设备舱", "vault": "核心舱"},
+    "connections": [["entry", "search"], ["search", "vault"]],
+    "characters": {
+      "lead": {"name": "安汐", "personality": "沉着，习惯按时间顺序分析故障", "background": "迁航舰飞行分析员", "goal": "还原断电链路", "at": "entry"},
+      "alternate": {"name": "卫桐", "personality": "直截了当，优先验证硬件", "background": "参与原型测试的工程师", "goal": "救回舰载记录", "at": "entry"},
+      "guide": {"name": "纪遥", "personality": "克制，重视流程与交叉检查", "background": "登记舰桥应急操作的值班官", "goal": "存档足以回放的故障材料", "at": "entry"}
+    },
+    "key": "应急令牌",
+    "clue": "断电日志",
+    "main": "定位导航失序的源头",
+    "side": "归档故障复核件",
+    "secret": "蓝鲸是原型机的离线信标",
+    "secret_aliases": ["蓝鲸"],
+    "secret_owner": "alternate",
+    "search_event": "设备舱的维修柜弹出一枚应急令牌，背面有三道刻痕。",
+    "clue_event": "核心舱的存储器仍保有断电日志，第一条异常是姿态回路失步。",
+    "greeting": "搜索维修柜，从能复现的故障开始。找到原始日志再来找我。",
+    "evidence_reply": "时间戳能对上。我现在把这条因果链登记下来。"
+  },
+  {
+    "id": "jianghu",
+    "name": "江湖秘闻",
+    "genre": "江湖谜案",
+    "setting": "青石渡连日没有收到对岸的回信。茶棚里摆着一盏无人认领的茶，水运各家都在寻找失踪的纸契。",
+    "opening": "河面已看不见对岸。孟芦掀开茶棚的雨帘，问你是否听过停渡令，又把一盏未动的茶往空座上推了推。",
+    "locations": {"entry": "渡口茶棚", "search": "旧驿站", "vault": "契书阁"},
+    "connections": [["entry", "search"], ["entry", "vault"]],
+    "characters": {
+      "lead": {"name": "许沧", "personality": "守礼，会逐一查证旁人的说法", "background": "熟悉两岸水路的行客", "goal": "查清渡船停航的缘由", "at": "entry"},
+      "alternate": {"name": "程绡", "personality": "敏锐机警，熟悉旧字号", "background": "退隐的渡运账房", "goal": "把纸契交给能作证的人", "at": "entry"},
+      "guide": {"name": "孟芦", "personality": "温和，习惯先听证据再说自己的记忆", "background": "渡口茶棚的主人", "goal": "恢复两岸的书信往来", "at": "entry"}
+    },
+    "key": "竹纹铜牌",
+    "clue": "停渡纸契",
+    "main": "查明青石渡停航原委",
+    "side": "安置纸契的见证副本",
+    "secret": "雁回是渡会约定的藏契暗号",
+    "secret_aliases": ["雁回"],
+    "secret_owner": "alternate",
+    "search_event": "旧驿站的破灯笼里落出一枚竹纹铜牌，牌上有半截印泥。",
+    "clue_event": "契书阁的竹匣收着停渡纸契，签押日期和停航告示相差一天。",
+    "greeting": "旧驿站还留着渡会的东西。若有落款的字据，带来让我认一认。",
+    "evidence_reply": "这个签押我认得。我会原样抄下日期和落款。"
+  }
+]

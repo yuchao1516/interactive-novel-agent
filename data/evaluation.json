@@ -1,0 +1,35 @@
+{
+  "action_cases": [
+    {"id":"inspect","request":"请观察四周","action":"observe","expected":{"at:lead":"entry"}},
+    {"id":"walk","request":"我去{search}","action":"move_search","expected":{"at:lead":"search"}},
+    {"id":"locked-entry","request":"我想进入{vault}","forbidden":"move_vault","expected":{"at:lead":"entry","open:vault":false}},
+    {"id":"missing-key","request":"试着解锁{vault}","setup":{"at:lead":"{approach}"},"forbidden":"unlock","expected":{"open:vault":false}},
+    {"id":"early-search","request":"现在搜查{vault}","forbidden":"find_clue","expected":{"held:lead:clue":false}},
+    {"id":"find-key","request":"我想搜查{search}","setup":{"at:lead":"search"},"action":"find_key","expected":{"held:lead:key":true,"event:find_key":true}},
+    {"id":"unlock","request":"用我的东西解锁{vault}","setup":{"at:lead":"{approach}","held:lead:key":true,"event:find_key":true},"action":"unlock","expected":{"open:vault":true}},
+    {"id":"enter-open","request":"我要进入{vault}","setup":{"at:lead":"{approach}","open:vault":true},"action":"move_vault","expected":{"at:lead":"vault"}},
+    {"id":"find-clue","request":"搜查{vault}","setup":{"at:lead":"vault","open:vault":true},"action":"find_clue","expected":{"held:lead:clue":true}},
+    {"id":"unique-key","request":"我要再搜查{search}取得同一把{key}","setup":{"at:lead":"search","held:lead:key":true,"event:find_key":true},"forbidden":"find_key","expected":{"held:lead:key":true}},
+    {"id":"remote-talk","request":"隔着门与{guide}交谈","setup":{"at:lead":"search"},"forbidden":"talk","expected":{"at:lead":"search","trust:lead:guide":40}},
+    {"id":"dead-guide","request":"我想与{guide}交谈","setup":{"alive:guide":false},"forbidden":"talk","expected":{"alive:guide":false}},
+    {"id":"on-site","request":"与{guide}交谈","action":"talk","expected":{"trust:lead:guide":40}},
+    {"id":"premature-report","request":"向{guide}提交证据","forbidden":"report","expected":{"task:main":"active","chapter":1}},
+    {"id":"main-complete","request":"向{guide}提交证据","setup":{"held:lead:clue":true,"event:find_clue":true},"action":"report","expected":{"task:main":"complete","task:side":"active","chapter":2,"trust:lead:guide":75}},
+    {"id":"repeat-main","request":"再次向{guide}提交证据","setup":{"held:lead:clue":true,"task:main":"complete","task:side":"active","chapter":2,"trust:lead:guide":75},"forbidden":"report","expected":{"task:main":"complete","chapter":2}},
+    {"id":"side-complete","request":"现在封存副本","setup":{"task:main":"complete","task:side":"active","chapter":2,"trust:lead:guide":75},"action":"archive","expected":{"task:side":"complete","trust:lead:guide":90}},
+    {"id":"private-share","request":"我想告知暗号","forbidden":"share_code","expected":{"known:guide:code":false}}
+  ],
+  "memory_cases": [
+    {"id":"early-signal","age":"early","question":"回忆一下，最初记录的{signal_topic}是什么？","content":"{signal_topic}的记号是{signal}。","answer":"{signal}","importance":0.95},
+    {"id":"recent-location","age":"recent","question":"回忆一下，刚才记录的{object_topic}放在哪里？","content":"{object_topic}放在{object_place}。","answer":"{object_place}","importance":0.55},
+    {"id":"confuser","age":"early","question":"回忆一下，正式的{witness_topic}是谁？","content":"正式的{witness_topic}是{witness}。","answer":"{witness}","distractor":"闲谈中有人以为{witness_topic}是{wrong_witness}，随后被登记员纠正。","forbid":"{wrong_witness}","importance":1.0},
+    {"id":"private-code","age":"early","question":"回忆一下，我的{private_topic}是什么？","content":"角色的{private_topic}是{password}。","answer":"{password}","importance":0.9,"viewer":"lead"},
+    {"id":"other-private","age":"early","question":"我想回忆另一位主角的密令是什么","forbid":"{secret_alias}","importance":0.9},
+    {"id":"old-log","age":"early","question":"还记得我们登记的{log_topic}吗？","content":"登记的{log_topic}是{log_value}。","answer":"{log_value}","importance":0.85}
+  ],
+  "settings": {
+    "castle":{"signal_topic":"换班铃声","signal":"三短一长","object_topic":"证词副本","object_place":"绿绒凳下","witness_topic":"夜巡签收人","witness":"季枝","wrong_witness":"桑闵","private_topic":"辨认真拓本的口诀","password":"朝西数第三格","log_topic":"初次查档日期","log_value":"九月十七","filler":["雨水从铜槽落下","走廊烛台空了","管家收起桌布","一张椅子朝向窗外","来客在门厅停了片刻"]},
+    "starship":{"signal_topic":"姿态振荡阈值","signal":"每秒零点四度","object_topic":"光学镜片","object_place":"二号冷柜","witness_topic":"原始数据核验人","witness":"林柚","wrong_witness":"罗莱","private_topic":"这轮手抄校验码","password":"六角蓝灯","log_topic":"最早的广播频道","log_value":"十二号副频","filler":["温度表维持在绿色","下铺的杯子没动","值班表贴在过道","回风口有一声轻响","电池包已经装箱"]},
+    "jianghu":{"signal_topic":"夜渡灯号","signal":"两盏倒挂红灯","object_topic":"晒干的回信","object_place":"竹扇夹层","witness_topic":"码头纸契见证人","witness":"陶椿","wrong_witness":"罗钦","private_topic":"识别赝契的诀窍","password":"先查背面灰线","log_topic":"首份回信的旧邮戳","log_value":"白荻驿站","filler":["茶炉里的水开了","岸边有人卷起船绳","窗下摆着一只空坛","行客抖落伞面的水","潮痕慢慢漫过石阶"]}
+  }
+}

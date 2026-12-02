@@ -1,0 +1,26 @@
+{
+  "reviewed_commit": "af9a035d4242d7279e500b9ca7bff852865239f9",
+  "python": "3.12.7",
+  "automated_tests_passed": 18,
+  "mock_cases_per_method": 117,
+  "mock_recorded_steps": 756,
+  "mock_methods": [
+    "M0",
+    "M2",
+    "M4",
+    "M5"
+  ],
+  "live_api_checks_passed": 11,
+  "live_model": "qwen-plus",
+  "live_embedding": "char-ngram",
+  "live_generations": 1,
+  "live_generation_attempts": 1,
+  "live_input_tokens": 940,
+  "live_output_tokens": 325,
+  "real_comparative_evaluation": "not_run_approval_required",
+  "bge_validation": "not_run",
+  "human_ratings": "not_collected",
+  "live_service_commit": "not_exposed_by_api",
+  "source_modified": false,
+  "notes": "Mock metrics verify workflow only. A single real turn is not a quality or performance benchmark."
+}

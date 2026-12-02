@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local playable sessions and generated experiment outputs
+runtime/
+experiments/results/
