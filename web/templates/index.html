@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>幻境 · 交互式小说</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='story.css') }}">
+  <script defer src="{{ url_for('static', filename='story.js') }}"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><div class="mark" aria-hidden="true">✧</div><div><span class="brand-name">幻境</span><span class="brand-caption">交互式小说</span></div></div>
+    <p id="backend" class="model-status" role="status">正在连接</p>
+  </header>
+  <main class="layout">
+    <aside class="controls panel" aria-label="故事选项">
+      <form id="start-form">
+        <h2>故事设定</h2>
+        <label for="world">故事世界</label>
+        <select id="world" required></select>
+        <label for="player">扮演角色</label>
+        <select id="player" required></select>
+        <p id="player-profile" class="quiet"></p>
+        <button id="start" class="primary" type="submit">开启故事</button>
+      </form>
+      <section class="control-section">
+        <h2>进度与存档</h2>
+        <label class="visually-hidden" for="slot">选择存档位</label>
+        <select id="slot">
+          <option value="1">存档 1 · 空</option><option value="2">存档 2 · 空</option><option value="3">存档 3 · 空</option>
+        </select>
+        <div class="split"><button id="save" type="button" disabled>保存</button><button id="load" type="button" disabled>读取</button></div>
+      </section>
+      <details class="control-section">
+        <summary>实验设置</summary>
+        <label for="method">交互配置</label>
+        <select id="method">
+          <option value="M5">M5 · 完整方法</option><option value="M4">M4 · 状态约束</option>
+          <option value="M3">M3 · 多因素记忆</option><option value="M2">M2 · 向量记忆</option>
+          <option value="M1">M1 · 滑动窗口</option><option value="M0">M0 · 基础模型</option>
+        </select>
+        <p class="quiet">网页始终校验状态提交。完整对照实验通过 evaluate.py 运行。</p>
+        <p class="quiet" id="model-detail"></p>
+      </details>
+    </aside>
+
+    <section class="reading panel" aria-labelledby="story-title">
+      <header class="story-header">
+        <p id="chapter" class="overline">序章</p>
+        <h1 id="story-title">等待翻开第一章</h1>
+        <p id="location">选择故事和角色，踏上旅程。</p>
+      </header>
+      <div id="history" class="history" tabindex="0" aria-label="剧情记录">
+        <p class="idle">你会从角色的视角阅读故事，并用自己的行动决定接下来发生什么。</p>
+      </div>
+      <div class="interaction">
+        <div id="actions" class="actions" aria-label="推荐行动"></div>
+        <form id="turn-form">
+          <label for="action-text">你想做什么？</label>
+          <div class="composer">
+            <textarea id="action-text" rows="2" maxlength="500" placeholder="描述行动、与角色交谈，或回忆线索…" disabled></textarea>
+            <button id="send" class="primary" type="submit" disabled>继续</button>
+          </div>
+        </form>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <aside class="journal panel" aria-label="旅人手记">
+      <h2>旅人手记</h2>
+      <section><h3>任务</h3><ul id="tasks"><li class="quiet">开启故事后查看。</li></ul></section>
+      <section><h3>物品</h3><ul id="items"><li class="quiet">暂无物品</li></ul></section>
+      <section><h3>人物关系</h3><div id="relationship" class="quiet">暂无关系记录</div></section>
+      <details class="control-section">
+        <summary>记忆与一致性</summary>
+        <div id="diagnostics" class="quiet">完成一次行动后查看。</div>
+      </details>
+    </aside>
+  </main>
+</body>
+</html>

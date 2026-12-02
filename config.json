@@ -1,0 +1,13 @@
+{
+  "temperature": 0,
+  "max_tokens": 650,
+  "timeout": 45,
+  "network_retries": 1,
+  "repair_retries": 2,
+  "recent": 4,
+  "top_k": 5,
+  "half_life": 12,
+  "weights": [0.6, 0.2, 0.2],
+  "embedding_model": "BAAI/bge-small-zh-v1.5",
+  "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+}

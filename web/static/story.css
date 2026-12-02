@@ -1,0 +1,97 @@
+:root {
+  color-scheme: dark;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --bg: #11141b;
+  --card: #1a1e28;
+  --line: #343944;
+  --text: #eee9de;
+  --muted: #b0b3bd;
+  --gold: #e6bc79;
+  --deep: #101721;
+  color: var(--text);
+  background: var(--bg);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; line-height: 1.55; }
+button, select, textarea { font: inherit; }
+button, select, textarea {
+  color: var(--text); background: var(--deep); border: 1px solid var(--line); border-radius: .45rem;
+}
+button { padding: .55rem .8rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--gold); }
+button:disabled { opacity: .48; cursor: default; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+select {
+  width: 100%; padding: .55rem 1.6rem .55rem .65rem; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold) 51%), linear-gradient(135deg, var(--gold) 50%, transparent 51%);
+  background-position: calc(100% - 15px) 53%, calc(100% - 10px) 53%;
+  background-size: 5px 5px; background-repeat: no-repeat;
+}
+label { display: block; margin: .7rem 0 .3rem; font-size: .9rem; color: var(--muted); }
+summary { cursor: pointer; font-weight: 650; }
+.masthead {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: .85rem max(1rem, calc((100vw - 1420px) / 2));
+  background: #151922; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: .75rem; }
+.mark { border: 1px solid #77634c; color: var(--gold); border-radius: .65rem; padding: .1rem .6rem; font-size: 1.55rem; }
+.brand-name { display: block; font: 650 1.35rem "Songti SC", SimSun, serif; letter-spacing: .18em; }
+.brand-caption, .model-status { color: var(--muted); font-size: .875rem; }
+.model-status { margin: 0; text-align: right; }
+.layout {
+  display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr) minmax(13rem, 1.2fr);
+  align-items: start; gap: 1rem; max-width: 1452px; margin: 1.15rem auto; padding-inline: 1rem;
+}
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: .8rem; min-width: 0; }
+.controls, .journal { padding: 1.15rem; }
+h2 { font-size: 1.06rem; margin: 0 0 .9rem; }
+h3 { font-size: .9rem; color: var(--gold); margin: 0 0 .4rem; }
+.quiet { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.control-section, .journal section { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1rem; }
+.primary { background: var(--gold); color: #221a12; border-color: var(--gold); font-weight: 700; }
+#start { width: 100%; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-top: .6rem; }
+.story-header {
+  background: radial-gradient(ellipse at 100% 0%, #5b473943, transparent 62%), linear-gradient(145deg, #242c38, #1b1c25);
+  border-radius: .75rem .75rem 0 0; padding: clamp(1.25rem, 3vw, 2.3rem); border-bottom: 1px solid var(--line);
+}
+.story-header[data-world="starship"] { background: radial-gradient(ellipse at 95% 0%, #2b566d8c, transparent 62%), #1a2331; }
+.story-header[data-world="jianghu"] { background: radial-gradient(ellipse at 95% 0%, #355c4a97, transparent 62%), #212b2b; }
+.story-header h1 { margin: .25rem 0 .35rem; font: 700 clamp(1.7rem, 3vw, 2.55rem) "Songti SC", SimSun, "Noto Serif CJK SC", serif; letter-spacing: .08em; }
+.story-header p { margin: 0; }
+.overline { color: var(--gold); font-size: .85rem; letter-spacing: .15em; }
+#location { color: var(--muted); }
+.history {
+  min-height: 15rem; max-height: 48vh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 1rem clamp(1rem, 3vw, 2.25rem); overflow-wrap: anywhere;
+}
+.history p { margin: .7rem 0; white-space: pre-wrap; }
+.history .idle { color: var(--muted); }
+.turn { padding: .55rem 0 .8rem; border-top: 1px solid var(--line); }
+.turn .request { color: var(--gold); font-size: .9rem; }
+.turn .dialogue { border-inline-start: 2px solid #846b4f; padding-inline-start: .8rem; }
+.interaction { padding: .9rem clamp(1rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
+.actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.actions button { font-size: .9rem; background: #232a35; }
+.composer { display: flex; align-items: stretch; gap: .5rem; }
+.composer textarea { flex: 1; min-width: 0; padding: .6rem; resize: vertical; }
+.feedback { min-height: 1.4em; color: var(--gold); font-size: .9rem; margin: .55rem 0 .1rem; }
+.journal ul { padding: 0; margin: 0; list-style: none; }
+.journal li { font-size: .94rem; margin: .5rem 0; }
+.journal small { display: block; color: var(--muted); }
+progress { display: block; width: 100%; margin-top: .4rem; accent-color: var(--gold); }
+#diagnostics p { margin: .7rem 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 970px) {
+  .layout { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); }
+  .journal { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+  .journal h2, .journal details { grid-column: 1 / -1; margin: 0; }
+  .journal section { margin: 0; }
+}
+@media (max-width: 630px) {
+  .layout { display: flex; flex-direction: column; align-items: stretch; }
+  .journal { display: block; }
+  .journal section, .journal details { margin-top: .75rem; }
+  .history { min-height: 11rem; }
+}
