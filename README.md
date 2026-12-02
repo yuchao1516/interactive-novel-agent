@@ -53,3 +53,4 @@ Copy-Item .env.example .env
 - [架构、接口与开发阶段](docs/architecture.md)
 - [实验口径和评分表](docs/evaluation.md)
 - [课程报告草稿与当前完成情况](docs/sx2616021-陈煜超-08-Other-InteractiveNovelAgent.md)
+- [2026 年 12 月 2 日阶段交接与独立复现](docs/stage-handoff-20261202.md)
