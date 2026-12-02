@@ -1,0 +1,90 @@
+{
+  "checked_at": "2026-12-02T15:38:34.212050+08:00",
+  "endpoint": "http://127.0.0.1:8000",
+  "reviewed_commit": "af9a035d4242d7279e500b9ca7bff852865239f9",
+  "active_service_commit": "not exposed by API; not independently verified",
+  "checks": [
+    {
+      "name": "homepage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "frontend_matches_reviewed_file",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "separate_empty_session",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "start_story",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "save_initial_state",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "illegal_action_blocked_without_model",
+      "passed": true,
+      "detail": {
+        "attempts": 0,
+        "errors": [
+          [
+            "未满足「档案室已解锁」的行动条件（open:vault 需要 True）。"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "real_model_turn",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "stale_revision_rejected",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "save_restores_state_and_history",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "other_session_isolated",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "other_session_cannot_load_save",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "service": {
+    "backend": "remote",
+    "model": "qwen-plus",
+    "embedding": "char-ngram"
+  },
+  "real_turn": {
+    "accepted": true,
+    "action": "move_search",
+    "narrative": "沈砚踏过湿滑的石阶，穿过被风雨压弯的铁杉林荫道，钟楼在暴风雨中如一根断裂的黑齿刺向翻涌的铅灰色天幕。吊桥早已升起，但钟楼基座旁一道窄小的螺旋石梯尚未封死——那是守档人日常巡检的隐秘通道。风裹着咸腥水汽扑面而来，檐角铜铃在狂风中发出断续、不协和的嗡鸣，与远处古堡主钟楼那声突兀提早的钟响形成诡异回响。沈砚伸手按住石壁，指尖触到几道新鲜刮痕，深浅不一，似是匆忙攀爬所留；石阶转角处，半片被踩碎的蜡封残迹嵌在青苔缝里，印纹模糊却依稀可辨潮汐纹章的波浪底边。他驻足凝视：钟声提早，账册销毁，而通往钟楼的路径竟未设防——这不合常理。若有人急于掩盖什么，为何不锁死此路？若无人在意，又为何留下刮痕与蜡封？审慎如他，并未伸手去碰那残迹，只将位置、角度、风向与钟声余震的节奏默默记入心谱。\n抵达钟楼。",
+    "dialogue": "",
+    "errors": [],
+    "attempts": 1,
+    "input_tokens": 940,
+    "output_tokens": 325,
+    "elapsed_ms": 7588.562400000228,
+    "model_ms": 7587.994299999991,
+    "network_retries": 0,
+    "model_error": null
+  },
+  "status": "passed"
+}
