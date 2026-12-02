@@ -8,7 +8,7 @@
 | --- | --- |
 | 原型提交 | `af9a035d4242d7279e500b9ca7bff852865239f9` |
 | 团队原型 PR | [PR 1](https://github.com/yuchao1516/interactive-novel-agent/pull/1)，本次核验时开放，目标为 `main` |
-| 本次增量分支 | `codex/stage-handoff`，从上述原型提交创建 |
+| 本次增量分支 | `lwh`，从上述原型提交创建 |
 | 离线复现环境 | Windows，Python 3.12.7；原报告使用的 Python 3.11.5 未在本次复现 |
 | 已运行服务 | `http://127.0.0.1:8000`，API 返回 `remote / qwen-plus / char-ngram` |
 | 服务版本对应 | 服务静态脚本与核验副本相同；API 未暴露提交号，不能由此确认全部后端代码版本 |
