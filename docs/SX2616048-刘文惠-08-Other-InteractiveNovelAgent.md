@@ -58,7 +58,7 @@
     .\.venv\Scripts\python.exe scripts/evaluate_novel_memory.py --embedding bge --top-k 5
     .\.venv\Scripts\python.exe scripts/evaluate_novel_generation.py --backend mock --embedding bge --limit-per-class 6 --methods M0 M2 M3
 
-真实模型复现需在本地 .env 配置兼容 API。实验参数、来源哈希和原始结果见[验证目录](verification/dragon-lwh-20261202/)及[实验清单](verification/dragon-lwh-20261202/manifest.json)。API 密钥不随项目提交。
+真实模型复现需在本地 .env 配置兼容 API。实验参数、来源哈希和原始结果见团队仓库的[验证目录](https://github.com/yuchao1516/interactive-novel-agent/tree/lwh/docs/verification/dragon-lwh-20261202/)和[实验清单](https://github.com/yuchao1516/interactive-novel-agent/blob/lwh/docs/verification/dragon-lwh-20261202/manifest.json)。API 密钥不随项目提交。
 
 ## 署名与阶段状态
 
