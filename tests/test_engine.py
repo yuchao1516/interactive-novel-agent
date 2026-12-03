@@ -64,6 +64,36 @@ def test_model_cannot_commit_locked_transition(castle):
     assert session.facts == before
 
 
+def test_starship_rejects_nonadjacent_move_through_open_door():
+    world = load_worlds()["starship"]
+    session = Session.start(world, "lead")
+    session.facts["open:vault"] = True
+    before = session.facts.copy()
+
+    model = scripted(proposal("move_vault", "你已进入核心舱。"))
+    config = replace(load_config(), repair_retries=0)
+    result = Agent(model, config, Vectorizer()).play(world, session, "我要进入核心舱")
+
+    assert not result.accepted
+    assert "目的地与当前位置不相邻。" in result.action_audit
+    assert session.facts["at:lead"] == "entry"
+    assert session.facts == before
+
+
+def test_starship_allows_adjacent_move_through_open_door():
+    world = load_worlds()["starship"]
+    session = Session.start(world, "lead")
+    session.facts["open:vault"] = True
+    session.facts["at:lead"] = "search"
+
+    model = scripted(proposal("move_vault", "你已进入核心舱。"))
+    config = replace(load_config(), repair_retries=0)
+    result = Agent(model, config, Vectorizer()).play(world, session, "我要进入核心舱")
+
+    assert result.accepted, result.errors
+    assert session.facts["at:lead"] == "vault"
+
+
 def test_repair_retries_with_prose_error_and_tracks_tokens(castle):
     model = scripted(proposal("observe", "你已进入档案室。"), proposal("observe", "你观察门厅。"))
     session = Session.start(castle, "lead")
