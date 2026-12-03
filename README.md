@@ -54,3 +54,7 @@ Copy-Item .env.example .env
 - [实验口径和评分表](docs/evaluation.md)
 - [课程报告草稿与当前完成情况](docs/sx2616021-陈煜超-08-Other-InteractiveNovelAgent.md)
 - [2026 年 12 月 2 日阶段交接与独立复现](docs/stage-handoff-20261202.md)
+- [lwh 团队阶段进度与分工](docs/team-progress-lwh-20261202.md)
+- [lwh 课程阶段报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)
+- [lwh 小说记忆实验与个人贡献报告](docs/lwh-contributions-and-report-20261202.md)
+- [lwh 小说记忆实验与贡献报告](docs/lwh-contributions-and-report-20261202.md)

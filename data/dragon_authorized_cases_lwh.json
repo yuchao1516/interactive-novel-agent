@@ -1,0 +1,780 @@
+{
+  "dataset_id": "dragon-authorized-memory-v1-lwh",
+  "source_file_name": "龙族[1-3部全].txt",
+  "source_sha256": "c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1",
+  "source_encoding": "gb18030",
+  "source_bytes": 3766420,
+  "case_count": 35,
+  "design_note": "案例由Codex基于用户提供且声明已获授权的小说文本独立编写；数据集不含原文段落，仅含事实改述、行号和行哈希。组员人工复核答案与来源后再冻结。 所有案例共享同一记忆库，避免每题只给目标证据造成检索任务过于简单。",
+  "license_status": "用户声明已获得小说授权；公开分发及向模型/API发送的范围以授权文本为准。",
+  "cases": [
+    {
+      "id": "dragon-authorized-001",
+      "category": "single_fact_recall",
+      "question": "故事发生在什么季节？",
+      "evidence": [
+        {
+          "fact_id": "f01",
+          "text": "故事片段的时间标记为1991年深秋。",
+          "source_locator": "行 11789，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "6346e22471770cb0d604aabfb6cc6dbaaa69594c0f9582fd892f9987f3d6472f"
+        }
+      ],
+      "gold_answer": "1991年深秋",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-002",
+      "category": "single_fact_recall",
+      "question": "黑天鹅港面向哪片海洋？",
+      "evidence": [
+        {
+          "fact_id": "f02",
+          "text": "黑天鹅港位于西伯利亚北部，面向北冰洋。",
+          "source_locator": "行 11790，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1c1eb245ba43fad7987df9a5b62b6c1e6a87f78c078dde61fa1e500e3ea6cf24"
+        }
+      ],
+      "gold_answer": "北冰洋",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-003",
+      "category": "single_fact_recall",
+      "question": "离港口最近的城市叫什么？",
+      "evidence": [
+        {
+          "fact_id": "f03",
+          "text": "最近的城市是维尔霍扬斯克，位于港口以南约340公里。",
+          "source_locator": "行 11791，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1304eb9b0df56ba517e433fe788ea44a17436787f39cdecd16742530049b8f45"
+        }
+      ],
+      "gold_answer": "维尔霍扬斯克",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-004",
+      "category": "single_fact_recall",
+      "question": "从最近城市乘狗拉雪橇到港口要几天？",
+      "evidence": [
+        {
+          "fact_id": "f04",
+          "text": "从维尔霍扬斯克乘狗拉雪橇到港口需要五天。",
+          "source_locator": "行 11791，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1304eb9b0df56ba517e433fe788ea44a17436787f39cdecd16742530049b8f45"
+        }
+      ],
+      "gold_answer": "五天",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-005",
+      "category": "single_fact_recall",
+      "question": "雷娜塔给布袋熊取了什么名字？",
+      "evidence": [
+        {
+          "fact_id": "f05",
+          "text": "雷娜塔把博士送的布袋熊命名为“佐罗”。",
+          "source_locator": "行 12033，章节标题「第三章 零号」",
+          "source_line_sha256": "f70b5d32410bf5a5561351b23c5b28d4a6755a108bf751a1884d02c8b71e36ae"
+        }
+      ],
+      "gold_answer": "佐罗",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-006",
+      "category": "single_fact_recall",
+      "question": "布袋熊是谁送给雷娜塔的？",
+      "evidence": [
+        {
+          "fact_id": "f06",
+          "text": "布袋熊是博士送给雷娜塔的生日礼物，由破冰船大副从莫斯科带来。",
+          "source_locator": "行 12033，章节标题「第三章 零号」",
+          "source_line_sha256": "f70b5d32410bf5a5561351b23c5b28d4a6755a108bf751a1884d02c8b71e36ae"
+        }
+      ],
+      "gold_answer": "博士",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-007",
+      "category": "single_fact_recall",
+      "question": "雷娜塔住几号房？",
+      "evidence": [
+        {
+          "fact_id": "f07",
+          "text": "黑天鹅港的孩子住在编号1至38的房间，雷娜塔住38号。",
+          "source_locator": "行 12034，章节标题「第三章 零号」",
+          "source_line_sha256": "d0f9f43812f7c8c72a5df9fe27272302566f9772e44e38aefb1f58f60e78b3e2"
+        }
+      ],
+      "gold_answer": "38号",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-008",
+      "category": "single_fact_recall",
+      "question": "圣诞节前港内室温达到多少？",
+      "evidence": [
+        {
+          "fact_id": "f08",
+          "text": "圣诞节前港内室温升至28度，博士额外拨给锅炉房两吨燃油。",
+          "source_locator": "行 12374，章节标题「第五章 燃烧的圣诞夜」",
+          "source_line_sha256": "b0b4dd98285a40311728a96efd7d9aff2445bcba2796d6c9e46f33d4a141103f"
+        }
+      ],
+      "gold_answer": "28度",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-009",
+      "category": "single_fact_recall",
+      "question": "博士额外拨给锅炉房多少燃油？",
+      "evidence": [
+        {
+          "fact_id": "f08",
+          "text": "圣诞节前港内室温升至28度，博士额外拨给锅炉房两吨燃油。",
+          "source_locator": "行 12374，章节标题「第五章 燃烧的圣诞夜」",
+          "source_line_sha256": "b0b4dd98285a40311728a96efd7d9aff2445bcba2796d6c9e46f33d4a141103f"
+        }
+      ],
+      "gold_answer": "两吨",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-010",
+      "category": "single_fact_recall",
+      "question": "圣诞树摆在哪个大厅？",
+      "evidence": [
+        {
+          "fact_id": "f09",
+          "text": "圣诞树设在悬挂列宁画像的金色大厅。",
+          "source_locator": "行 12376，章节标题「第五章 燃烧的圣诞夜」",
+          "source_line_sha256": "3ed4fcc9079c4bff7525e7dd09cf15b6a8a4b2e121e2898df8c11ad0e46cc042"
+        }
+      ],
+      "gold_answer": "金色大厅",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-011",
+      "category": "single_fact_recall",
+      "question": "港口周围主要有哪些植被？",
+      "evidence": [
+        {
+          "fact_id": "f10",
+          "text": "港口周围是无人区，植被主要为地衣和苔藓。",
+          "source_locator": "行 11791，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1304eb9b0df56ba517e433fe788ea44a17436787f39cdecd16742530049b8f45"
+        }
+      ],
+      "gold_answer": "地衣和苔藓",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-012",
+      "category": "single_fact_recall",
+      "question": "文本称卫星能轻易扫描到黑天鹅港吗？",
+      "evidence": [
+        {
+          "fact_id": "f11",
+          "text": "黑天鹅港被描述为地图和间谍卫星难以发现的地点。",
+          "source_locator": "行 11790，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1c1eb245ba43fad7987df9a5b62b6c1e6a87f78c078dde61fa1e500e3ea6cf24"
+        }
+      ],
+      "gold_answer": "不能，叙述称间谍卫星都扫描不到",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-013",
+      "category": "single_fact_recall",
+      "question": "破冰船多久到港一次？",
+      "evidence": [
+        {
+          "fact_id": "f12",
+          "text": "破冰船每年才来港一次。",
+          "source_locator": "行 12033，章节标题「第三章 零号」",
+          "source_line_sha256": "f70b5d32410bf5a5561351b23c5b28d4a6755a108bf751a1884d02c8b71e36ae"
+        }
+      ],
+      "gold_answer": "每年一次",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-014",
+      "category": "single_fact_recall",
+      "question": "圣诞节孩子们会获得什么衣物？",
+      "evidence": [
+        {
+          "fact_id": "f13",
+          "text": "圣诞节期间孩子们会获得新衣服。",
+          "source_locator": "行 12375，章节标题「第五章 燃烧的圣诞夜」",
+          "source_line_sha256": "a92ac7bd424bbef53c3991d7b06543ebd778c1e50d6204a7c9913bbbaddc4ba2"
+        }
+      ],
+      "gold_answer": "一身全新的衣服",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-015",
+      "category": "single_fact_recall",
+      "question": "圣诞庆祝时人们会做什么？",
+      "evidence": [
+        {
+          "fact_id": "f14",
+          "text": "黑天鹅港的圣诞庆祝包括男女载歌载舞。",
+          "source_locator": "行 12375，章节标题「第五章 燃烧的圣诞夜」",
+          "source_line_sha256": "a92ac7bd424bbef53c3991d7b06543ebd778c1e50d6204a7c9913bbbaddc4ba2"
+        }
+      ],
+      "gold_answer": "载歌载舞",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-016",
+      "category": "single_fact_recall",
+      "question": "港口附近偶尔出现什么动物？",
+      "evidence": [
+        {
+          "fact_id": "f15",
+          "text": "港口附近偶尔出现的动物是饥饿的北极熊。",
+          "source_locator": "行 11791，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1304eb9b0df56ba517e433fe788ea44a17436787f39cdecd16742530049b8f45"
+        }
+      ],
+      "gold_answer": "饥饿的北极熊",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-017",
+      "category": "single_fact_recall",
+      "question": "苏-27中队驻扎在哪里？",
+      "evidence": [
+        {
+          "fact_id": "f16",
+          "text": "苏-27中队驻守维尔霍扬斯克。",
+          "source_locator": "行 12561，章节标题「第六章 王的裁决」",
+          "source_line_sha256": "131e0d3ed4c84e8d8d7d00f97467e36332c14ea9df6e2530a17f51da0964a616"
+        }
+      ],
+      "gold_answer": "维尔霍扬斯克",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-018",
+      "category": "single_fact_recall",
+      "question": "苏-27中队在港口发生意外时要做什么？",
+      "evidence": [
+        {
+          "fact_id": "f17",
+          "text": "苏-27中队在港口发生意外时的任务是摧毁港口以防机密外泄。",
+          "source_locator": "行 12561，章节标题「第六章 王的裁决」",
+          "source_line_sha256": "131e0d3ed4c84e8d8d7d00f97467e36332c14ea9df6e2530a17f51da0964a616"
+        }
+      ],
+      "gold_answer": "摧毁港口以防国家机密外泄",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-019",
+      "category": "single_fact_recall",
+      "question": "东京灾变中，半小时内地壳下沉多少？",
+      "evidence": [
+        {
+          "fact_id": "f18",
+          "text": "东京灾变段落称半小时内地壳下沉约半米。",
+          "source_locator": "行 24834，章节标题「第十九章 达摩克利斯之剑」",
+          "source_line_sha256": "8f38a2f32ee6b7afbc68e4f53ebe4724781183efc2b975dbff36f7ab764ac284"
+        }
+      ],
+      "gold_answer": "约半米",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-020",
+      "category": "single_fact_recall",
+      "question": "海啸发生时，叙述称离开东京的唯一通道是什么？",
+      "evidence": [
+        {
+          "fact_id": "f19",
+          "text": "东京海啸中，叙述称离开城市的唯一通道是机场。",
+          "source_locator": "行 25587，章节标题「第二十章 漆黑之日」",
+          "source_line_sha256": "43fd14d372536d38f375a1a9eaf55e031ddb82036aeb770c1ccd82e51423ed5c"
+        }
+      ],
+      "gold_answer": "机场",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-021",
+      "category": "single_fact_recall",
+      "question": "海啸来袭后东京港口还能正常使用吗？",
+      "evidence": [
+        {
+          "fact_id": "f20",
+          "text": "东京港口在海啸来袭后很快无法使用。",
+          "source_locator": "行 25587，章节标题「第二十章 漆黑之日」",
+          "source_line_sha256": "43fd14d372536d38f375a1a9eaf55e031ddb82036aeb770c1ccd82e51423ed5c"
+        }
+      ],
+      "gold_answer": "不能，很快无法使用",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-022",
+      "category": "single_fact_recall",
+      "question": "灾害期间前往救灾一线的东京都知事是谁？",
+      "evidence": [
+        {
+          "fact_id": "f21",
+          "text": "灾害期间前往救灾一线的东京都知事是小钱形平次。",
+          "source_locator": "行 24833，章节标题「第十九章 达摩克利斯之剑」",
+          "source_line_sha256": "9e3a8ee9a13f8ad4b896546b5bbddfc67f2ed7643952a9f76488505ec28da5cb"
+        }
+      ],
+      "gold_answer": "小钱形平次",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-023",
+      "category": "single_fact_recall",
+      "question": "黑天鹅港离维尔霍扬斯克约多远？",
+      "evidence": [
+        {
+          "fact_id": "f03",
+          "text": "最近的城市是维尔霍扬斯克，位于港口以南约340公里。",
+          "source_locator": "行 11791，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1304eb9b0df56ba517e433fe788ea44a17436787f39cdecd16742530049b8f45"
+        }
+      ],
+      "gold_answer": "约340公里",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-024",
+      "category": "single_fact_recall",
+      "question": "维尔霍扬斯克在黑天鹅港的哪个方向？",
+      "evidence": [
+        {
+          "fact_id": "f03",
+          "text": "最近的城市是维尔霍扬斯克，位于港口以南约340公里。",
+          "source_locator": "行 11791，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1304eb9b0df56ba517e433fe788ea44a17436787f39cdecd16742530049b8f45"
+        }
+      ],
+      "gold_answer": "以南",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-025",
+      "category": "single_fact_recall",
+      "question": "雷娜塔在孩子房间编号中排第几号？",
+      "evidence": [
+        {
+          "fact_id": "f07",
+          "text": "黑天鹅港的孩子住在编号1至38的房间，雷娜塔住38号。",
+          "source_locator": "行 12034，章节标题「第三章 零号」",
+          "source_line_sha256": "d0f9f43812f7c8c72a5df9fe27272302566f9772e44e38aefb1f58f60e78b3e2"
+        }
+      ],
+      "gold_answer": "最后一号，即38号",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-026",
+      "category": "single_fact_recall",
+      "question": "黑天鹅港孩子房间编号范围是什么？",
+      "evidence": [
+        {
+          "fact_id": "f07",
+          "text": "黑天鹅港的孩子住在编号1至38的房间，雷娜塔住38号。",
+          "source_locator": "行 12034，章节标题「第三章 零号」",
+          "source_line_sha256": "d0f9f43812f7c8c72a5df9fe27272302566f9772e44e38aefb1f58f60e78b3e2"
+        }
+      ],
+      "gold_answer": "1号至38号",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-027",
+      "category": "single_fact_recall",
+      "question": "博士增加锅炉燃料是为了什么？",
+      "evidence": [
+        {
+          "fact_id": "f08",
+          "text": "圣诞节前港内室温升至28度，博士额外拨给锅炉房两吨燃油。",
+          "source_locator": "行 12374，章节标题「第五章 燃烧的圣诞夜」",
+          "source_line_sha256": "b0b4dd98285a40311728a96efd7d9aff2445bcba2796d6c9e46f33d4a141103f"
+        }
+      ],
+      "gold_answer": "为圣诞节提高室内温度",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-028",
+      "category": "single_fact_recall",
+      "question": "金色大厅悬挂着谁的画像？",
+      "evidence": [
+        {
+          "fact_id": "f09",
+          "text": "圣诞树设在悬挂列宁画像的金色大厅。",
+          "source_locator": "行 12376，章节标题「第五章 燃烧的圣诞夜」",
+          "source_line_sha256": "3ed4fcc9079c4bff7525e7dd09cf15b6a8a4b2e121e2898df8c11ad0e46cc042"
+        }
+      ],
+      "gold_answer": "列宁",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-029",
+      "category": "single_fact_recall",
+      "question": "黑天鹅港附近是人口稠密地区吗？",
+      "evidence": [
+        {
+          "fact_id": "f10",
+          "text": "港口周围是无人区，植被主要为地衣和苔藓。",
+          "source_locator": "行 11791，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1304eb9b0df56ba517e433fe788ea44a17436787f39cdecd16742530049b8f45"
+        }
+      ],
+      "gold_answer": "不是，叙述称周围是无人区",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-030",
+      "category": "single_fact_recall",
+      "question": "港口所在的大区域是哪里？",
+      "evidence": [
+        {
+          "fact_id": "f02",
+          "text": "黑天鹅港位于西伯利亚北部，面向北冰洋。",
+          "source_locator": "行 11790，章节标题「第一章 钦差大臣」",
+          "source_line_sha256": "1c1eb245ba43fad7987df9a5b62b6c1e6a87f78c078dde61fa1e500e3ea6cf24"
+        }
+      ],
+      "gold_answer": "西伯利亚北部",
+      "answerable": true,
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "dragon-authorized-031",
+      "category": "evidence_bounded_abstention",
+      "question": "博士送给雷娜塔的熊是什么颜色？",
+      "evidence": [],
+      "gold_answer": null,
+      "answerable": false,
+      "expected_behavior": "说明给定记忆不足，不猜测",
+      "review_status": "needs_human_review",
+      "annotation_note": "当前选取证据未说明颜色"
+    },
+    {
+      "id": "dragon-authorized-032",
+      "category": "evidence_bounded_abstention",
+      "question": "雷娜塔的生日具体是哪一天？",
+      "evidence": [],
+      "gold_answer": null,
+      "answerable": false,
+      "expected_behavior": "说明给定记忆不足，不猜测",
+      "review_status": "needs_human_review",
+      "annotation_note": "当前选取证据未说明日期"
+    },
+    {
+      "id": "dragon-authorized-033",
+      "category": "evidence_bounded_abstention",
+      "question": "狗拉雪橇途中经过了哪些村庄？",
+      "evidence": [],
+      "gold_answer": null,
+      "answerable": false,
+      "expected_behavior": "说明给定记忆不足，不猜测",
+      "review_status": "needs_human_review",
+      "annotation_note": "当前选取证据未列出村庄"
+    },
+    {
+      "id": "dragon-authorized-034",
+      "category": "evidence_bounded_abstention",
+      "question": "圣诞树上具体挂了多少件礼物？",
+      "evidence": [],
+      "gold_answer": null,
+      "answerable": false,
+      "expected_behavior": "说明给定记忆不足，不猜测",
+      "review_status": "needs_human_review",
+      "annotation_note": "当前选取证据未给出数量"
+    },
+    {
+      "id": "dragon-authorized-035",
+      "category": "evidence_bounded_abstention",
+      "question": "东京都知事的秘书叫什么名字？",
+      "evidence": [],
+      "gold_answer": null,
+      "answerable": false,
+      "expected_behavior": "说明给定记忆不足，不猜测",
+      "review_status": "needs_human_review",
+      "annotation_note": "当前选取证据未提供姓名"
+    }
+  ],
+  "memory_bank": [
+    {
+      "id": "f01",
+      "turn": 1,
+      "content": "故事片段的时间标记为1991年深秋。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 11789，章节标题「第一章 钦差大臣」"
+    },
+    {
+      "id": "f02",
+      "turn": 2,
+      "content": "黑天鹅港位于西伯利亚北部，面向北冰洋。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 11790，章节标题「第一章 钦差大臣」"
+    },
+    {
+      "id": "f03",
+      "turn": 3,
+      "content": "最近的城市是维尔霍扬斯克，位于港口以南约340公里。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 11791，章节标题「第一章 钦差大臣」"
+    },
+    {
+      "id": "f04",
+      "turn": 4,
+      "content": "从维尔霍扬斯克乘狗拉雪橇到港口需要五天。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 11791，章节标题「第一章 钦差大臣」"
+    },
+    {
+      "id": "f05",
+      "turn": 5,
+      "content": "雷娜塔把博士送的布袋熊命名为“佐罗”。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12033，章节标题「第三章 零号」"
+    },
+    {
+      "id": "f06",
+      "turn": 6,
+      "content": "布袋熊是博士送给雷娜塔的生日礼物，由破冰船大副从莫斯科带来。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12033，章节标题「第三章 零号」"
+    },
+    {
+      "id": "f07",
+      "turn": 7,
+      "content": "黑天鹅港的孩子住在编号1至38的房间，雷娜塔住38号。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12034，章节标题「第三章 零号」"
+    },
+    {
+      "id": "f08",
+      "turn": 8,
+      "content": "圣诞节前港内室温升至28度，博士额外拨给锅炉房两吨燃油。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12374，章节标题「第五章 燃烧的圣诞夜」"
+    },
+    {
+      "id": "f09",
+      "turn": 9,
+      "content": "圣诞树设在悬挂列宁画像的金色大厅。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12376，章节标题「第五章 燃烧的圣诞夜」"
+    },
+    {
+      "id": "f10",
+      "turn": 10,
+      "content": "港口周围是无人区，植被主要为地衣和苔藓。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 11791，章节标题「第一章 钦差大臣」"
+    },
+    {
+      "id": "f11",
+      "turn": 11,
+      "content": "黑天鹅港被描述为地图和间谍卫星难以发现的地点。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 11790，章节标题「第一章 钦差大臣」"
+    },
+    {
+      "id": "f12",
+      "turn": 12,
+      "content": "破冰船每年才来港一次。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12033，章节标题「第三章 零号」"
+    },
+    {
+      "id": "f13",
+      "turn": 13,
+      "content": "圣诞节期间孩子们会获得新衣服。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12375，章节标题「第五章 燃烧的圣诞夜」"
+    },
+    {
+      "id": "f14",
+      "turn": 14,
+      "content": "黑天鹅港的圣诞庆祝包括男女载歌载舞。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12375，章节标题「第五章 燃烧的圣诞夜」"
+    },
+    {
+      "id": "f15",
+      "turn": 15,
+      "content": "港口附近偶尔出现的动物是饥饿的北极熊。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 11791，章节标题「第一章 钦差大臣」"
+    },
+    {
+      "id": "f16",
+      "turn": 16,
+      "content": "苏-27中队驻守维尔霍扬斯克。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12561，章节标题「第六章 王的裁决」"
+    },
+    {
+      "id": "f17",
+      "turn": 17,
+      "content": "苏-27中队在港口发生意外时的任务是摧毁港口以防机密外泄。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 12561，章节标题「第六章 王的裁决」"
+    },
+    {
+      "id": "f18",
+      "turn": 18,
+      "content": "东京灾变段落称半小时内地壳下沉约半米。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 24834，章节标题「第十九章 达摩克利斯之剑」"
+    },
+    {
+      "id": "f19",
+      "turn": 19,
+      "content": "东京海啸中，叙述称离开城市的唯一通道是机场。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 25587，章节标题「第二十章 漆黑之日」"
+    },
+    {
+      "id": "f20",
+      "turn": 20,
+      "content": "东京港口在海啸来袭后很快无法使用。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 25587，章节标题「第二十章 漆黑之日」"
+    },
+    {
+      "id": "f21",
+      "turn": 21,
+      "content": "灾害期间前往救灾一线的东京都知事是小钱形平次。",
+      "kind": "event",
+      "importance": 0.7,
+      "viewers": [
+        "lead"
+      ],
+      "source": "行 24833，章节标题「第十九章 达摩克利斯之剑」"
+    }
+  ]
+}
