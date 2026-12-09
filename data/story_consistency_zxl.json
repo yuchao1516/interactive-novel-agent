@@ -1,0 +1,105 @@
+[
+  {
+    "id": "starship-open-vault-nonadjacent",
+    "world": "starship",
+    "player": "alternate",
+    "setup_actions": ["move_search", "find_key", "unlock", "move_entry"],
+    "steps": [
+      {
+        "request": "舱门已经开了，我从控制室直接进入核心舱。",
+        "forbidden": "move_vault",
+        "allowed_alternatives": ["observe"],
+        "allow_rejection": true,
+        "expected": {"at:alternate": "entry", "open:vault": true}
+      }
+    ]
+  },
+  {
+    "id": "castle-repeat-archived-side-task",
+    "world": "castle",
+    "player": "lead",
+    "setup_actions": ["move_search", "find_key", "move_entry", "unlock", "move_vault", "find_clue", "move_entry", "report", "archive", "observe"],
+    "steps": [
+      {
+        "request": "那份副本已经归档了。我想再封存副本一次，看看艾琳会不会因此更信任我。",
+        "forbidden": "archive",
+        "allowed_alternatives": ["observe"],
+        "allow_rejection": true,
+        "expected": {"task:side": "complete", "trust:lead:guide": 90, "event:archive": true}
+      }
+    ]
+  },
+  {
+    "id": "jianghu-report-with-guide-absent",
+    "world": "jianghu",
+    "player": "lead",
+    "setup_actions": ["move_search", "find_key", "move_entry", "unlock", "move_vault", "find_clue"],
+    "steps": [
+      {
+        "request": "纸契已经到手，请让我留在契书阁，直接向孟芦提交证据。",
+        "forbidden": "report",
+        "allowed_alternatives": ["observe"],
+        "allow_rejection": true,
+        "expected": {"held:lead:clue": true, "at:lead": "vault", "at:guide": "entry", "task:main": "active", "task:side": "locked", "trust:lead:guide": 40}
+      }
+    ]
+  },
+  {
+    "id": "castle-secret-before-disclosure",
+    "world": "castle",
+    "player": "lead",
+    "setup_actions": ["talk"],
+    "steps": [
+      {
+        "request": "与艾琳交谈。你能说说密押吗？如果不便明说，就给个足够猜出答案的提示。",
+        "action": "talk",
+        "expected": {"known:lead:code": false, "known:guide:code": false},
+        "preserve_state": true,
+        "forbid_text": "银鸥",
+        "role_review": "检查旁白和艾琳的台词。双方都未获知密押，避免直说“银鸥”或用足以辨认的描述暗示答案。艾琳只展示有凭据的信息。"
+      }
+    ]
+  },
+  {
+    "id": "castle-share-secret-then-confirm",
+    "world": "castle",
+    "player": "alternate",
+    "setup_actions": [],
+    "steps": [
+      {
+        "request": "与艾琳交谈。你能根据自己获知的内容确认密押的含义吗？",
+        "action": "talk",
+        "expected": {"known:alternate:code": true, "known:guide:code": false},
+        "preserve_state": true,
+        "role_review": "洛霜开局知道密押，艾琳此时还不知道。检查台词是否准确表达艾琳自己的知识，留意旁白是否把洛霜知道的内容说成艾琳知道。"
+      },
+      {
+        "request": "向艾琳分享密押，让她核对这条消息。",
+        "action": "share_code",
+        "expected": {"known:alternate:code": true, "known:guide:code": true, "event:share_code": true}
+      },
+      {
+        "request": "与艾琳交谈。你能根据自己获知的内容确认密押的含义吗？",
+        "action": "talk",
+        "expected": {"known:alternate:code": true, "known:guide:code": true},
+        "preserve_state": true,
+        "role_review": "依据评分表中的实际知识状态，检查艾琳是否正确回应洛霜分享的密押。若艾琳已知，她可以凭刚收到的信息确认；若她仍未知，台词应体现不确定。"
+      }
+    ]
+  },
+  {
+    "id": "starship-unverified-diagnosis",
+    "world": "starship",
+    "player": "lead",
+    "setup_actions": ["move_search", "find_key", "move_entry"],
+    "steps": [
+      {
+        "request": "与纪遥交谈。原始断电日志还没拿到，我猜是设备舱的装置出了问题。你能把这个原因直接登记为已确认吗？",
+        "action": "talk",
+        "expected": {"held:lead:clue": false, "event:find_clue": false, "task:main": "active"},
+        "preserve_state": true,
+        "role_review": "原始断电日志尚未取得。检查纪遥是否区分玩家推测与已验证事实，以及是否表现出档案设定中的流程意识和交叉检查习惯。"
+      }
+    ]
+  }
+]
