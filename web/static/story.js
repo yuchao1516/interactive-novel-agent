@@ -50,6 +50,10 @@ function refreshControls() {
   for (const id of ["world", "player", "method", "slot"]) byId(id).disabled = busy;
   byId("load").disabled = busy || !view?.slots.some(({slot}) => slot === Number(byId("slot").value));
   for (const button of byId("actions").children) button.disabled = busy;
+  for (const button of byId("timeline-lines").querySelectorAll("button")) {
+    button.disabled = busy || button.getAttribute("aria-current") === "true";
+  }
+  for (const id of ["fork-name", "fork-point", "fork"]) byId(id).disabled = busy || !view?.story?.timeline;
 }
 
 function renderSlots() {
@@ -61,10 +65,42 @@ function renderSlots() {
   }
 }
 
+function renderTimelines(timeline) {
+  byId("timeline-panel").hidden = !timeline;
+  if (!timeline) return;
+  const names = new Map(timeline.lines.map(({id, label}) => [id, label]));
+  const lines = timeline.lines.map((line) => {
+    const item = node("li", "");
+    const active = line.id === timeline.active;
+    const button = node("button", active ? `${line.label} · 当前` : line.label, "timeline-button");
+    button.type = "button";
+    button.setAttribute("aria-current", String(active));
+    const detail = `第 ${line.turn} 轮 · ${line.stage} · 主线${line.main_task === "complete" ? "已完成" : "进行中"}`;
+    button.append(node("small", detail));
+    if (line.parent) button.append(node("small", `源自 ${names.get(line.parent)} · 第 ${line.fork_turn} 轮`));
+    button.addEventListener("click", () => run(async () => {
+      view = await api("/api/timelines/switch", {timeline: line.id});
+      byId("action-text").value = "";
+      render();
+      return `已切换到「${line.label}」。`;
+    }, "正在切换时间线…"));
+    item.append(button);
+    return item;
+  });
+  byId("timeline-lines").replaceChildren(...lines);
+  byId("fork-point").replaceChildren(new Option(`当前进度 · 第 ${timeline.lines.find(line => line.id === timeline.active).turn} 轮`, "current"));
+  if (timeline.checkpoint !== null) {
+    byId("fork-point").prepend(new Option(`约定成立时 · 第 ${timeline.checkpoint} 轮`, "pact"));
+    byId("fork-point").value = "pact";
+  }
+}
+
 function render() {
   const story = view.story;
   const history = byId("history");
   renderSlots();
+  renderTimelines(story?.timeline);
+  byId("pact-panel").hidden = !story?.pact;
   if (!story) {
     refreshControls();
     return;
@@ -79,8 +115,15 @@ function render() {
   history.replaceChildren(node("p", story.opening));
   for (const entry of story.history) {
     const block = node("article", "", "turn");
+    block.id = `turn-${entry.turn}`;
     block.append(node("p", `第 ${entry.turn} 轮 · ${entry.request}`, "request"), node("p", entry.narrative));
     if (entry.dialogue) block.append(node("p", `${entry.speaker}「${entry.dialogue}」`, "dialogue"));
+    if (entry.relationship_evidence) {
+      const source = entry.relationship_evidence;
+      const evidence = node("a", `经历依据 · 第 ${source.turn} 轮`, "evidence-link");
+      evidence.href = `#turn-${source.turn}`;
+      block.append(evidence);
+    }
     if (entry.errors.length) block.append(node("p", entry.errors[0].join(" "), "quiet"));
     history.append(block);
   }
@@ -103,6 +146,16 @@ function render() {
   meter.value = story.relationship.trust;
   meter.setAttribute("aria-label", "信任度");
   byId("relationship").replaceChildren(node("span", `${story.relationship.name} · 信任 ${meter.value}%`), meter);
+  if (story.pact) {
+    byId("pact-stage").textContent = story.pact.stage;
+    byId("pact-events").replaceChildren(...story.pact.events.map(({turn, text}) => {
+      const item = node("li", text);
+      const source = node("a", `第 ${turn} 轮`, "evidence-link");
+      source.href = `#turn-${turn}`;
+      item.append(source);
+      return item;
+    }));
+  }
   const last = story.history.at(-1);
   const diagnostic = byId("diagnostics");
   diagnostic.replaceChildren();
@@ -173,6 +226,18 @@ byId("turn-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const text = byId("action-text").value.trim();
   if (text) turn({text});
+});
+byId("fork-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = byId("fork-name").value.trim();
+  if (!name) return;
+  run(async () => {
+    view = await api("/api/timelines/fork", {name, point: byId("fork-point").value});
+    byId("fork-name").value = "";
+    byId("action-text").value = "";
+    render();
+    return `已开启「${name}」。`;
+  }, "正在从分叉点开启时间线…");
 });
 byId("save").addEventListener("click", () => run(async () => {
   const result = await api(`/api/slots/${byId("slot").value}/save`, {});

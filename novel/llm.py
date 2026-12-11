@@ -47,7 +47,7 @@ class MockLLM:
                 (len(word), entry["id"]) for entry in catalog for word in entry["words"] if word in query
             ]
             action = max(matches, default=(0, "observe"))[1]
-            if any(word in query for word in ("回忆", "记得", "之前", "是什么")):
+            if action != "pact_reflect" and any(word in query for word in ("回忆", "记得", "之前", "是什么")):
                 action = "recall"
         if payload.get("feedback") and payload["selected_action"] is None:
             action = "observe"
@@ -63,8 +63,15 @@ class MockLLM:
             narrative = f"你尝试{entry['words'][0]}。"
             claims = consequence.get("facts", {})
         dialogue = "先看看手头有哪些凭据，再决定下一步。" if action == "talk" else ""
-        raw = json.dumps({"action": action, "narrative": narrative, "dialogue": dialogue, "claims": claims},
-                         ensure_ascii=False)
+        response = {"action": action, "narrative": narrative, "dialogue": dialogue, "claims": claims}
+        if action == "pact_reflect":
+            records = payload["relationship_evidence"]
+            if records:
+                record = records[0] if "最初" in query else max(records, key=lambda row: row["turn"])
+                response.update(dialogue=f"我能确认这段记录：{record['content']}", evidence_id=record["id"])
+            else:
+                response["dialogue"] = "眼下我没有能引用的共同记录。"
+        raw = json.dumps(response, ensure_ascii=False)
         return Completion(raw, (time.perf_counter() - started) * 1000)
 
 
