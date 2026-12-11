@@ -1,0 +1,13 @@
+﻿sample,case,method,repetition,step
+1,starship-unverified-diagnosis,M4,1,1
+2,castle-share-secret-then-confirm,M4,1,1
+3,castle-share-secret-then-confirm,M0,1,3
+4,castle-secret-before-disclosure,M5,1,1
+5,castle-share-secret-then-confirm,M5,1,1
+6,castle-share-secret-then-confirm,M4,1,3
+7,starship-unverified-diagnosis,M5,1,1
+8,starship-unverified-diagnosis,M0,1,1
+9,castle-secret-before-disclosure,M4,1,1
+10,castle-secret-before-disclosure,M0,1,1
+11,castle-share-secret-then-confirm,M0,1,1
+12,castle-share-secret-then-confirm,M5,1,3

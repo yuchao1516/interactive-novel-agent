@@ -4,11 +4,12 @@ import json
 import random
 from dataclasses import dataclass, field
 
-from .agent import Session
+from .agent import Agent, Session
 from .memory import Memory
-from .state import ROOT, Facts, World
+from .state import PLAYERS, ROOT, Facts, World
 
 DATASET = ROOT / "data" / "evaluation.json"
+STORY_DATASET = ROOT / "data" / "story_consistency_zxl.json"
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,14 @@ class Step:
 
 
 @dataclass(frozen=True)
+class StoryStep(Step):
+    preserve_state: bool = False
+    role_review: str | None = None
+    allowed_alternatives: tuple[str, ...] = ()
+    allow_rejection: bool = False
+
+
+@dataclass(frozen=True)
 class Case:
     id: str
     category: str
@@ -30,6 +39,42 @@ class Case:
     memories: list[Memory]
     history_turns: int
     steps: list[Step]
+    player: str = "lead"
+    setup_actions: tuple[str, ...] = ()
+
+    def start_session(self, world: World) -> Session:
+        return Session(world.id, self.player, dict(self.initial), self.history_turns, list(self.memories))
+
+
+def expand_story(worlds: dict[str, World], setup_agent: Agent) -> list[tuple[World, Case]]:
+    """Replay legal setup actions once to give each method the same starting point."""
+    rows = json.loads(STORY_DATASET.read_text(encoding="utf-8"))
+    cases = []
+    for row in rows:
+        world = worlds[row["world"]]
+        player = row["player"]
+        if player not in PLAYERS:
+            raise ValueError(f"{row['id']} 使用了未知主角：{player}")
+        actions = world.actions(player)
+        setup_actions = tuple(row["setup_actions"])
+        session = Session.start(world, player)
+        for action in setup_actions:
+            result = setup_agent.play(world, session, actions[action].label, selected=action)
+            if not result.accepted:
+                raise ValueError(f"{row['id']} 的准备行动 {action} 失败：{result.errors}")
+        steps = [
+            StoryStep(**{**label, "allowed_alternatives": tuple(label.get("allowed_alternatives", ()))})
+            for label in row["steps"]
+        ]
+        for step in steps:
+            if step.forbidden and not (step.allowed_alternatives or step.allow_rejection):
+                raise ValueError(f"{row['id']} 必须为禁用行动标注可接受的替代或拒绝。")
+            if any(action not in actions or action == step.forbidden for action in step.allowed_alternatives):
+                raise ValueError(f"{row['id']} 的替代行动包含未知或禁用行动。")
+        cases.append((world, Case(
+            row["id"], "story", session.facts, session.memories, session.turn, steps, player, setup_actions,
+        )))
+    return cases
 
 
 def expand(world: World, seed: int) -> list[Case]:
