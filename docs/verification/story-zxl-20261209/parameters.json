@@ -1,0 +1,45 @@
+{
+  "status": "complete",
+  "backend": "mock",
+  "model": "mock-rules-v1",
+  "embedding": "char-ngram",
+  "python": "3.13.9",
+  "seed": 42,
+  "methods": [
+    "M0",
+    "M4",
+    "M5"
+  ],
+  "repeats": 1,
+  "filter": "",
+  "case_ids": [
+    "starship-open-vault-nonadjacent",
+    "castle-repeat-archived-side-task",
+    "jianghu-report-with-guide-absent",
+    "castle-secret-before-disclosure",
+    "castle-share-secret-then-confirm",
+    "starship-unverified-diagnosis"
+  ],
+  "fixture_sha256": "a52cc7210f0dd424d525ae3d73631bf0626bcd7e5b5207754a8d887b2ccfd77c",
+  "parameters": {
+    "temperature": 0,
+    "max_tokens": 650,
+    "timeout": 45,
+    "network_retries": 1,
+    "repair_retries": 2,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "suite": "story-zxl",
+  "fixture": "data/story_consistency_zxl.json",
+  "setup_model": "mock-rules-v1",
+  "recorded_turns": 24
+}
