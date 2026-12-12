@@ -1,0 +1,71 @@
+{
+  "checks": {
+    "six_cases": true,
+    "five_answerable_sources": true,
+    "no_evidence_has_no_citation": true,
+    "all_facts_preserved": true,
+    "final_text_matches_verified_template": true,
+    "fault_injection_falls_back_safely": true
+  },
+  "passed": true,
+  "fault_injection": {
+    "case": "fresh-promise",
+    "attempts": 2,
+    "correction_attempts": 1,
+    "injected_responses": [
+      {
+        "action": "pact_reflect",
+        "narrative": "艾琳走进钟楼第三层，核验了签押。",
+        "dialogue": "我只确认这条共同记录：你和艾琳约定，先核对钟声抄本，再公开其中的记录。 我在钟楼核对了签押。",
+        "evidence_id": "pact-eval-1",
+        "claims": {}
+      },
+      {
+        "action": "pact_reflect",
+        "narrative": "艾琳走进钟楼第三层，核验了签押。",
+        "dialogue": "我只确认这条共同记录：你和艾琳约定，先核对钟声抄本，再公开其中的记录。 我在钟楼核对了签押。",
+        "evidence_id": "pact-eval-1",
+        "claims": {}
+      }
+    ],
+    "model_requests": 2,
+    "candidate_evidence": [
+      {
+        "id": "pact-eval-1",
+        "turn": 1,
+        "content": "你和艾琳约定，先核对钟声抄本，再公开其中的记录。",
+        "source": "turn:1:pact_make"
+      }
+    ],
+    "candidate_citation": "pact-eval-1",
+    "final_evidence": {
+      "id": "pact-eval-1",
+      "turn": 1,
+      "content": "你和艾琳约定，先核对钟声抄本，再公开其中的记录。",
+      "source": "turn:1:pact_make"
+    },
+    "final_citation": "pact-eval-1",
+    "rendered": {
+      "narrative": "艾琳的回答只依据本线共同记录。",
+      "dialogue": "我只确认这条共同记录：你和艾琳约定，先核对钟声抄本，再公开其中的记录。"
+    },
+    "injected_details_absent": true,
+    "fallback": true,
+    "facts_preserved": true,
+    "validation_errors": [
+      [
+        "verified 回顾必须原样使用已核验文本、对应证据 ID 和空 claims。"
+      ],
+      [
+        "verified 回顾必须原样使用已核验文本、对应证据 ID 和空 claims。"
+      ]
+    ]
+  },
+  "totals": {
+    "model_requests": 12,
+    "correction_attempts": 6,
+    "model_directly_compliant": 0,
+    "program_fallbacks": 6,
+    "model_errors": 0
+  }
+}

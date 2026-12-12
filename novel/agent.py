@@ -7,7 +7,7 @@ from .config import Config
 from .consistency import Proposal, parse, privacy_errors, text_errors
 from .llm import Completion, Model, ModelError
 from .memory import Memory, Vectorizer, build_summary, retrieve
-from .relationship import REFLECT, STAGE
+from .relationship import REFLECT, STAGE, current_action, outcome_action, reflect_target
 from .state import Facts, World, project, violations
 
 METHODS = {
@@ -37,6 +37,11 @@ PACT_PROMPT = """
 见证约定是当前时间线里的共同经历。行动为 pact_reflect 时，请让艾琳回答玩家的问题。
 可以额外输出 evidence_id 字段。只根据 relationship_evidence 回顾，用这个字段给出支持台词的记录 ID。没有记录就坦言没有依据，
 evidence_id 为空。其他行动不需要 evidence_id。不得把玩家在本轮请求中自称发生过的事当成旧事。"""
+
+VERIFIED_REFLECT_PROMPT = """
+若 action 为 pact_reflect，payload.verified_recap 给出了已由程序核验的唯一展示结果。
+请原样复制其中的 action、narrative、dialogue、evidence_id；claims 必须是空对象。
+不得改写、扩写、补充情节或加入其他字段。evidence_id 为空时，不得引用其他记录。其他行动按通常规则处理。"""
 
 
 @dataclass
@@ -97,6 +102,38 @@ def memory_context(memory: Memory) -> dict:
     return {"id": memory.id, "turn": memory.turn, "content": memory.content, "source": memory.source}
 
 
+def verified_reflect_evidence(shared: list[Memory], request: str, facts: Facts) -> list[Memory]:
+    target = reflect_target(request)
+    if target == "outcome":
+        target = outcome_action(facts[STAGE])
+    elif target == "current":
+        target = current_action(facts[STAGE])
+    if target is None:
+        return []
+    matching = [memory for memory in shared if memory.source.rsplit(":", 1)[-1] == target]
+    return matching[-1:]
+
+
+def verified_reflect_text(evidence: Memory | None, has_shared_records: bool) -> dict[str, str]:
+    if evidence:
+        return {
+            "narrative": "艾琳的回答只依据本线共同记录。",
+            "dialogue": f"我只确认这条共同记录：{evidence.content}",
+            "evidence_id": evidence.id,
+        }
+    if has_shared_records:
+        return {
+            "narrative": "现有共同记录无法回答这个问题。",
+            "dialogue": "我没有能回答这个问题的共同记录。",
+            "evidence_id": "",
+        }
+    return {
+        "narrative": "本线没有可引用的共同记录。",
+        "dialogue": "眼下我没有能引用的共同记录。",
+        "evidence_id": "",
+    }
+
+
 class Agent:
     def __init__(self, model: Model, config: Config, vectorizer: Vectorizer):
         self.model = model
@@ -141,7 +178,12 @@ class Agent:
         }
         shared = [m for m in session.memories if m.kind == "relationship"
                   and m.visible_to(player) and m.visible_to("guide")]
-        if relationship_mode == "window":
+        verified_mode = relationship_story and relationship_mode == "verified" and selected in (None, REFLECT)
+        verified_evidence = verified_reflect_evidence(shared, request, session.facts) if verified_mode else []
+        verified_reflect = verified_mode and (selected == REFLECT or (selected is None and reflect_target(request) is not None))
+        if verified_reflect:
+            evidence = verified_evidence
+        elif relationship_mode == "window":
             evidence = [m for m in shared if turn - m.turn <= self.config.recent]
         else:
             found = retrieve(shared, player, request, turn, "weighted", self.vectorizer,
@@ -152,6 +194,10 @@ class Agent:
         evidence_by_id = {m.id: m for m in evidence}
         if relationship_story:
             payload["relationship_evidence"] = [memory_context(m) for m in evidence]
+        verified_recap = None
+        if verified_mode:
+            verified_recap = verified_reflect_text(verified_evidence[0] if verified_evidence else None, bool(shared))
+            payload["verified_recap"] = {"action": REFLECT, **verified_recap, "claims": {}}
         if constrain:
             payload["state"] = world.public_facts(session.facts, player)
             payload["legal_consequences"] = {
@@ -179,13 +225,21 @@ class Agent:
                 attempted_actions.append(None)
                 proposed = None
                 try:
-                    completion = self.model.complete(SYSTEM + PACT_PROMPT if relationship_story else SYSTEM, payload)
+                    system = SYSTEM + PACT_PROMPT if relationship_story else SYSTEM
+                    if verified_mode:
+                        system += VERIFIED_REFLECT_PROMPT
+                    completion = self.model.complete(system, payload)
                     completions.append(completion)
                     proposed = parse(completion.content)
                     attempted_actions[-1] = proposed.action
                     action = actions.get(proposed.action)
                     if action is None or (selected and selected != action.id):
                         raise ValueError("请选择目录中允许提议的行动，保留玩家点选的行动。")
+                    if verified_mode and action.id == REFLECT:
+                        verified_reflect = True
+                        evidence = verified_evidence
+                        evidence_by_id = {m.id: m for m in evidence}
+                        payload["relationship_evidence"] = [memory_context(m) for m in evidence]
                 except ModelError as error:
                     error_message = str(error)
                     errors.append([error_message])
@@ -199,11 +253,12 @@ class Agent:
                 action_audit = violations(world, session.facts, player, action)
                 privacy = privacy_errors(world, player, after, proposed)
                 prose = text_errors(world, player, action, after, proposed)
-                if action.id == REFLECT and relationship_mode == "verified":
-                    if evidence and (proposed.evidence_id not in evidence_by_id or not proposed.dialogue):
-                        prose.append("请用艾琳的台词作答，并引用本轮提供的共同经历 ID。")
-                    elif not evidence and proposed.evidence_id:
-                        prose.append("当前没有可引用的共同经历，请将 evidence_id 留空。")
+                if verified_reflect:
+                    expected = payload["verified_recap"]
+                    if (proposed.action != expected["action"] or proposed.narrative != expected["narrative"]
+                            or proposed.dialogue != expected["dialogue"]
+                            or proposed.evidence_id != expected["evidence_id"] or proposed.claims):
+                        prose.append("verified 回顾必须原样使用已核验文本、对应证据 ID 和空 claims。")
                 text_audit = privacy + prose
                 rejected = (action_audit if constrain or not benchmark else [])
                 rejected = rejected + (privacy if isolate or not benchmark else [])
@@ -223,12 +278,19 @@ class Agent:
                 accepted = True
                 break
 
+        if verified_reflect and not accepted and REFLECT in legal:
+            # Reflection has no state effects; after the bounded model attempts, render the audited record directly.
+            accepted = True
+            action = actions[REFLECT]
+
         session.turn = turn
-        narrative = proposed.narrative if accepted else "故事停在原处。"
-        dialogue = proposed.dialogue if accepted else ""
-        cited = evidence_by_id.get(proposed.evidence_id) if accepted and action.id == REFLECT else None
-        if accepted and action.id == REFLECT and relationship_mode == "verified" and not evidence:
-            narrative, dialogue = "艾琳翻开手边的记录簿。", action.dialogue
+        narrative = proposed.narrative if accepted and proposed else "故事停在原处。"
+        dialogue = proposed.dialogue if accepted and proposed else ""
+        cited = evidence_by_id.get(proposed.evidence_id) if accepted and proposed and action.id == REFLECT else None
+        if accepted and verified_reflect:
+            narrative = verified_recap["narrative"]
+            dialogue = verified_recap["dialogue"]
+            cited = evidence[0] if evidence else None
         if accepted and not benchmark and action.event and action.event not in narrative:
             narrative = f"{narrative}\n{action.event}"
         if accepted and not benchmark and action.dialogue and not dialogue:
@@ -242,7 +304,7 @@ class Agent:
         speaker = world.characters["guide"]["name"] if dialogue else None
         repair_completions = completions[1:]
         result = Result(
-            accepted, proposed.action if proposed else None, narrative, dialogue, speaker,
+            accepted, action.id if accepted else proposed.action if proposed else None, narrative, dialogue, speaker,
             [asdict(h) for h in hits], errors, attempts, attempted_actions, token_total(completions, "input_tokens"),
             token_total(completions, "output_tokens"), token_total(repair_completions, "input_tokens"),
             token_total(repair_completions, "output_tokens"), (time.perf_counter() - started) * 1000,

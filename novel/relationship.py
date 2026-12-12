@@ -13,6 +13,46 @@ LABELS = {
 }
 
 
+def reflect_target(request: str) -> str | None:
+    """Return the authored event requested by a supported recall question."""
+    pact_terms = ("约定", "约好", "答应", "承诺")
+    mentions_pact = any(term in request for term in pact_terms)
+    if mentions_pact and any(term in request for term in ("最初", "当初", "起初")):
+        return "pact_make"
+
+    outcome_markers = ("后来", "之后", "最终", "结果", "后续")
+    outcome_actions = ("处理", "处置", "怎么做", "发生", "履行", "遵守", "张贴", "公开", "核对")
+    mentions_pact_record = mentions_pact or any(term in request for term in ("抄本", "公告板", "共同经历"))
+    if (mentions_pact_record and any(marker in request for marker in outcome_markers)
+            and any(action in request for action in outcome_actions)):
+        return "outcome"
+
+    if "回顾" in request and any(term in request for term in ("约定", "共同经历")):
+        return "current"
+
+    initial_terms = ("我们的", "记得", "什么", "内容", "是否", "吗", "?", "？")
+    if mentions_pact and any(term in request for term in initial_terms):
+        return "pact_make"
+    return None
+
+
+def outcome_action(stage: str) -> str | None:
+    return {
+        "kept": "pact_keep",
+        "broken": "pact_break",
+        "repaired": "pact_repair",
+    }.get(stage)
+
+
+def current_action(stage: str) -> str | None:
+    return {
+        "promised": "pact_make",
+        "kept": "pact_keep",
+        "broken": "pact_break",
+        "repaired": "pact_repair",
+    }.get(stage)
+
+
 def pact_actions(together: Facts) -> list[Action]:
     return [
         Action("pact_make", "talk", "guide", "答应艾琳先核对抄本", ("答应核对", "约定先核对"),

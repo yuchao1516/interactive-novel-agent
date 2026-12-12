@@ -37,6 +37,8 @@ Copy-Item .env.example .env
 
 ## 测试与实验
 
+本周进度见[2026 年 12 月 12 日团队与个人报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)，包含三位成员的可核验贡献、真实模型对照、双 Agent 匿名评分与回归结果。艾琳支线最新核验见[主任务复核报告](docs/verification/relationship-verified-recap-20261212/main-review.md)。
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -X utf8 evaluate.py --backend mock --methods M0 M1 M2 M3 M4 M5 no-long no-isolation no-state no-feedback keyword --repeats 2
