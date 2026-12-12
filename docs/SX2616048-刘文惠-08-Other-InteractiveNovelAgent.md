@@ -6,6 +6,7 @@
 - 本次更新 2026 年 12 月 12 日，阶段进度报告
 - 团队代码 [interactive-novel-agent](https://github.com/yuchao1516/interactive-novel-agent)
 - 本周实现与证据 [codex/relationship-timelines](https://github.com/yuchao1516/interactive-novel-agent/tree/codex/relationship-timelines)
+- 本周团队审查 [草稿 PR #6](https://github.com/yuchao1516/interactive-novel-agent/pull/6)，等待团队审核与合并
 - 课程提交 [PR #115](https://github.com/CAI-testbooks/LLM-Course/pull/115)
 
 ## 项目目标与课程技术
@@ -76,6 +77,10 @@
 新版离线六题的最终展示均来自程序回退，工程核验结果已留存。新版远程尝试早于主任务最后补丁，真实模型生成质量与角色口吻的改善仍待验证。当前没有重新盲评分数。 [最终逐题结果和主任务复核](https://github.com/yuchao1516/interactive-novel-agent/blob/codex/relationship-timelines/docs/verification/relationship-verified-recap-20261212/main-review.md)
 
 ## 贡献与创新点
+
+相关工作方面，Generative Agents 提供人物行为模拟及游戏环境，本项目采用较小的原创互动场景，重点核验不同时间线里的事件来源与角色回顾。[Generative Agents](https://github.com/joonspk-research/generative_agents)
+
+LangGraph 提供有状态 Agent 编排、持久执行与记忆基础设施。本项目使用现有 Python Agent、规则和 SQLite 实现剧情状态与时间线持久化。本周量化基线为近期窗口、排序检索和检索加校验，外部项目仅作设计参考，尚无跨项目性能对照。[LangGraph](https://github.com/langchain-ai/langgraph)
 
 将角色共同经历、剧情状态机和带来源的时间线串成可玩流程，使同一问题在不同分支上有不同且可追溯的回答。通过真实模型输出和匿名评分定位“来源有效但内容编造”的问题，再用受证据限制的展示与明确的程序回退处理，并分别记录模型与程序行为。
 
