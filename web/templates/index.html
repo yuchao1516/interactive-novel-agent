@@ -31,6 +31,17 @@
         </select>
         <div class="split"><button id="save" type="button" disabled>保存</button><button id="load" type="button" disabled>读取</button></div>
       </section>
+      <section id="timeline-panel" class="control-section" hidden>
+        <h2>平行时间线</h2>
+        <ul id="timeline-lines" class="timeline-lines" aria-label="可切换的时间线"></ul>
+        <form id="fork-form">
+          <label for="fork-point">分叉点</label>
+          <select id="fork-point"></select>
+          <label for="fork-name">新时间线名称</label>
+          <input id="fork-name" maxlength="24" placeholder="例如：提前公开" required>
+          <button id="fork" type="submit">开启平行线</button>
+        </form>
+      </section>
       <details class="control-section">
         <summary>实验设置</summary>
         <label for="method">交互配置</label>
@@ -71,6 +82,11 @@
       <section><h3>任务</h3><ul id="tasks"><li class="quiet">开启故事后查看。</li></ul></section>
       <section><h3>物品</h3><ul id="items"><li class="quiet">暂无物品</li></ul></section>
       <section><h3>人物关系</h3><div id="relationship" class="quiet">暂无关系记录</div></section>
+      <section id="pact-panel" hidden>
+        <h3>艾琳的见证约定</h3>
+        <p id="pact-stage" class="quiet"></p>
+        <ol id="pact-events" class="evidence-list"></ol>
+      </section>
       <details class="control-section">
         <summary>记忆与一致性</summary>
         <div id="diagnostics" class="quiet">完成一次行动后查看。</div>

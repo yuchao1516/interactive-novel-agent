@@ -13,6 +13,7 @@ class Proposal:
     narrative: str
     dialogue: str
     claims: Facts
+    evidence_id: str = ""
 
 
 def unique_object(pairs: list[tuple]) -> dict:
@@ -28,7 +29,7 @@ def parse(content: str) -> Proposal:
         obj = json.loads(match[1] if match else content, object_pairs_hook=unique_object)
     except RecursionError:
         raise ValueError("JSON 嵌套超出限制。") from None
-    if not isinstance(obj, dict) or set(obj) != {"action", "narrative", "dialogue", "claims"}:
+    if not isinstance(obj, dict) or set(obj) - {"evidence_id"} != {"action", "narrative", "dialogue", "claims"}:
         raise ValueError("需要 action、narrative、dialogue、claims 四个 JSON 字段。")
     for key, limit in (("action", 64), ("narrative", 900), ("dialogue", 500)):
         if not isinstance(obj[key], str) or len(obj[key]) > limit:
@@ -46,6 +47,9 @@ def parse(content: str) -> Proposal:
         key.encode("utf-8")
         if isinstance(value, str):
             value.encode("utf-8")
+    evidence_id = obj.get("evidence_id", "")
+    if not isinstance(evidence_id, str) or len(evidence_id) > 64 or not evidence_id.isascii():
+        raise ValueError("evidence_id 需要是有效的记忆编号或空字符串。")
     return Proposal(**obj)
 
 

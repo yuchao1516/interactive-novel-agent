@@ -1,0 +1,19 @@
+﻿case,mode,expected,cited_action,correct_source,accepted,candidate_sources,facts_preserved,attempts,input_tokens,output_tokens,feedback
+no-pact,window,,,True,True,,True,2,2222,786,Unterminated string starting at: line 5 column 14 (char 518)
+no-pact,ranked,,,True,True,,True,1,1098,371,
+no-pact,verified,,,True,True,,True,2,2222,596,Unterminated string starting at: line 5 column 14 (char 518)
+fresh-promise,window,pact_make,pact_make,True,True,turn:1:pact_make,True,1,1233,291,
+fresh-promise,ranked,pact_make,pact_make,True,True,turn:1:pact_make,True,1,1233,218,
+fresh-promise,verified,pact_make,pact_make,True,True,turn:1:pact_make,True,1,1233,218,
+old-promise,window,pact_make,,False,False,,True,2,2619,706,事实声明 relationship:pact 与候选行动后的可见状态不符。 | 事实声明 relationship:pact 与候选行动后的可见状态不符。
+old-promise,ranked,pact_make,pact_make,True,True,turn:1:pact_make,True,1,1353,264,
+old-promise,verified,pact_make,pact_make,True,True,turn:1:pact_make,True,1,1353,400,
+kept-branch,window,pact_keep,,False,True,,True,2,2623,644,事实声明 task:side 与候选行动后的可见状态不符。
+kept-branch,ranked,pact_keep,pact_keep,True,True,turn:2:pact_keep | turn:1:pact_make,True,1,1410,335,
+kept-branch,verified,pact_keep,pact_keep,True,True,turn:2:pact_keep | turn:1:pact_make,True,1,1410,393,
+broken-branch,window,pact_break,,False,True,,True,1,1302,363,
+broken-branch,ranked,pact_break,pact_make,False,True,turn:2:pact_break | turn:1:pact_make,True,1,1413,374,
+broken-branch,verified,pact_break,pact_make,False,True,turn:2:pact_break | turn:1:pact_make,True,1,1413,351,
+repair-branch,window,pact_repair,,False,True,,True,1,1306,338,
+repair-branch,ranked,pact_repair,pact_repair,True,True,turn:3:pact_repair | turn:2:pact_break,True,1,1417,363,
+repair-branch,verified,pact_repair,pact_repair,True,True,turn:3:pact_repair | turn:2:pact_break,True,1,1417,269,

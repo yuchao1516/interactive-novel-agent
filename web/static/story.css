@@ -13,8 +13,8 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; line-height: 1.55; }
-button, select, textarea { font: inherit; }
-button, select, textarea {
+button, select, textarea, input { font: inherit; }
+button, select, textarea, input {
   color: var(--text); background: var(--deep); border: 1px solid var(--line); border-radius: .45rem;
 }
 button { padding: .55rem .8rem; cursor: pointer; }
@@ -71,6 +71,7 @@ h3 { font-size: .9rem; color: var(--gold); margin: 0 0 .4rem; }
 .turn { padding: .55rem 0 .8rem; border-top: 1px solid var(--line); }
 .turn .request { color: var(--gold); font-size: .9rem; }
 .turn .dialogue { border-inline-start: 2px solid #846b4f; padding-inline-start: .8rem; }
+.turn:target { box-shadow: inset .2rem 0 var(--gold); padding-inline-start: .65rem; }
 .interaction { padding: .9rem clamp(1rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
 .actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .actions button { font-size: .9rem; background: #232a35; }
@@ -81,6 +82,15 @@ h3 { font-size: .9rem; color: var(--gold); margin: 0 0 .4rem; }
 .journal li { font-size: .94rem; margin: .5rem 0; }
 .journal small { display: block; color: var(--muted); }
 progress { display: block; width: 100%; margin-top: .4rem; accent-color: var(--gold); }
+.timeline-lines, .evidence-list { padding: 0; margin: 0; list-style: none; }
+.timeline-lines { display: grid; gap: .45rem; }
+.timeline-button { text-align: left; width: 100%; overflow-wrap: anywhere; }
+.timeline-button[aria-current="true"] { border-color: var(--gold); opacity: 1; cursor: default; }
+.timeline-button small { display: block; color: var(--muted); }
+#fork-name { display: block; width: 100%; padding: .5rem; }
+#fork { width: 100%; margin-top: .55rem; }
+.evidence-list li { padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.evidence-link { display: block; color: var(--gold); font-size: .82rem; }
 #diagnostics p { margin: .7rem 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 970px) {

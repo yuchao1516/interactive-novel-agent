@@ -1,0 +1,30 @@
+{
+  "backend": "mock",
+  "model": "mock-rules-v1",
+  "embedding": "char-ngram",
+  "modes": [
+    "verified"
+  ],
+  "python": "3.12.7",
+  "started_utc": "2026-12-12T01:46:57.071720+00:00",
+  "case_sha256": "a8c18e1961e009a24c8b7ae8c1b47b8c33d32bc36424412aef7a91fcef052678",
+  "config": {
+    "temperature": 0,
+    "max_tokens": 400,
+    "timeout": 45,
+    "network_retries": 0,
+    "repair_retries": 1,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "enable_thinking": null,
+  "max_remote_requests": 12
+}
