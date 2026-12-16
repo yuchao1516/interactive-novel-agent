@@ -16,9 +16,9 @@
 
 ## 同一问题在三条时间线中的回应
 
-固定询问「艾琳，你愿意把那份抄本交给我吗？」第一次试验的 400 Token 上限被多次用完，履约、违约两条线未能生成完整 JSON。补救线在第二次生成后获接受。随后按 DeepSeek Chat Completions 接口改用 `thinking.type=disabled`，提示中要求简短台词和一句旁白。[首次记录](verification/nuaa-20261216/attitude-initial.json) · [DeepSeek 参数说明](https://api-docs.deepseek.com/guides/thinking_mode/)
+正式对照固定询问「艾琳，你愿意把那份抄本交给我吗？」，按 DeepSeek Chat Completions 接口使用 `thinking.type=disabled`。更早的一轮接口排查通过 PowerShell 管道传入问题时发生了编码转换，模型收到的是问号。这轮记录只用于排查 JSON 截断，已排除在台词对照之外。[接口排查记录](verification/nuaa-20261216/attitude-initial.json) · [DeepSeek 参数说明](https://api-docs.deepseek.com/guides/thinking_mode/)
 
-重跑时三个场景均一次生成成功，使用了各自时间线的态度，没有调用程序回退，剧情状态均保持原样。履约线同意共查，违约线要求当面核对，补救线要求重核出处。模型在补救线提出满足条件后交付抄本的承诺，游戏状态没有执行交付。这个样例应在后续盲评中标注。[重跑记录](verification/nuaa-20261216/attitude.json)
+交付检查前的正式对照中，三个场景均一次生成成功，使用了各自时间线的态度，没有调用程序回退，剧情状态均保持原样。履约线同意共查，违约线要求当面核对，补救线要求重核出处。模型在补救线提出满足条件后交付抄本的承诺，游戏状态没有执行交付。这个样例应在后续盲评中标注。[交付检查前的记录](verification/nuaa-20261216/attitude.json)
 
 整合前给咨询动作增加了交付检查。回归测试用实际出现的条件交付承诺以及虚构「你已经拿到了抄本」的旁白，确认两种输出都被拦截，并验证修正后的明确拒绝可以通过。更新后用原来的问题重跑三条线，3/3 首答获接受、0/3 程序回退、3/3 保持事实。规则覆盖常见的交付表达，台词的事实忠实度仍需人工判断。[交付检查后的复测](verification/nuaa-20261216/attitude-guard.json)
 
