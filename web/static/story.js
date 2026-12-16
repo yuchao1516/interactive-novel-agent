@@ -147,7 +147,9 @@ function render() {
   meter.setAttribute("aria-label", "信任度");
   byId("relationship").replaceChildren(node("span", `${story.relationship.name} · 信任 ${meter.value}%`), meter);
   if (story.pact) {
-    byId("pact-stage").textContent = story.pact.stage;
+    byId("pact-stage").textContent = story.pact.attitude
+      ? `${story.pact.stage} · 艾琳${story.pact.attitude}`
+      : story.pact.stage;
     byId("pact-events").replaceChildren(...story.pact.events.map(({turn, text}) => {
       const item = node("li", text);
       const source = node("a", `第 ${turn} 轮`, "evidence-link");

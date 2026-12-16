@@ -8,7 +8,11 @@ from novel.config import load_config
 from novel.llm import ModelError, RemoteLLM
 
 
-def test_remote_http_contract_and_retry(monkeypatch):
+@pytest.mark.parametrize(("model_id", "thinking_fields"), [
+    ("contract-fixture", {"enable_thinking": False}),
+    ("deepseek/deepseek-flash", {"thinking": {"type": "disabled"}}),
+])
+def test_remote_http_contract_and_retry(monkeypatch, model_id, thinking_fields):
     requests = []
 
     class FakeProvider(BaseHTTPRequestHandler):
@@ -29,7 +33,7 @@ def test_remote_http_contract_and_retry(monkeypatch):
 
     monkeypatch.setenv("NOVEL_BASE_URL", "http://127.0.0.1:1/v1")
     monkeypatch.setenv("NOVEL_API_KEY", "local-test-fixture")
-    monkeypatch.setenv("NOVEL_MODEL", "contract-fixture")
+    monkeypatch.setenv("NOVEL_MODEL", model_id)
     monkeypatch.setenv("NOVEL_JSON_MODE", "1")
     monkeypatch.setattr("novel.llm.time.sleep", lambda _seconds: None)
     with ThreadingHTTPServer(("127.0.0.1", 0), FakeProvider) as server:
@@ -37,7 +41,7 @@ def test_remote_http_contract_and_retry(monkeypatch):
         worker = Thread(target=server.serve_forever)
         worker.start()
         try:
-            completion = RemoteLLM(load_config()).complete("JSON", {"request": "观察"})
+            completion = RemoteLLM(load_config(), enable_thinking=False).complete("JSON", {"request": "观察"})
         finally:
             server.shutdown()
             worker.join()
@@ -46,6 +50,7 @@ def test_remote_http_contract_and_retry(monkeypatch):
     path, auth, body = requests[1]
     assert path == "/v1/chat/completions" and auth == "Bearer local-test-fixture"
     assert body["response_format"] == {"type": "json_object"}
+    assert {key: value for key, value in body.items() if key in ("thinking", "enable_thinking")} == thinking_fields
     assert json.loads(body["messages"][1]["content"])["request"] == "观察"
 
 

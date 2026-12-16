@@ -4,12 +4,21 @@ from .state import Action, Facts
 
 STAGE = "relationship:pact"
 REFLECT = "pact_reflect"
+CONSULT = "pact_consult"
 LABELS = {
     "unmade": "尚未约定",
     "promised": "约定在先",
     "kept": "按约核对",
     "broken": "约定被打破",
     "repaired": "已公开更正",
+}
+
+ATTITUDES = {
+    "unmade": ("先核对再考虑", "我可以先和你核对抄本。等有了依据，再谈怎么处理。"),
+    "promised": ("愿意一起核对", "我愿意和你一起查，但我们说好了，先核对，再公开。"),
+    "kept": ("愿意继续合作", "我愿意继续和你核查。上次我们按约做了，这次也先核对，再公开。"),
+    "broken": ("谨慎，只愿当面核对", "可以当面一起核对。上次抄本未经核对就公开了，这次先把查证做完。"),
+    "repaired": ("愿意重新合作，先确认出处", "我愿意再和你核对。更正已经留下了，我们先一起确认出处。"),
 }
 
 
@@ -73,6 +82,8 @@ def pact_actions(together: Facts) -> list[Action]:
                "更正我看见了。把原记录和更正一起留下，方便后来的人查证。"),
         Action(REFLECT, "talk", "guide", "请艾琳回顾约定", ("回顾约定", "还记得我们的约定", "怎么看待我们的约定"),
                together, dialogue="眼下我没有能引用的共同记录。"),
+        Action(CONSULT, "talk", "guide", "问艾琳是否愿意继续核查抄本",
+               ("愿意继续核查抄本", "愿意把那份抄本交给我"), together),
     ]
 
 

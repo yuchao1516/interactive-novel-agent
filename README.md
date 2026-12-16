@@ -61,4 +61,4 @@ Copy-Item .env.example .env
 - [lwh 团队阶段进度与分工](docs/team-progress-lwh-20261202.md)
 - [lwh 课程阶段报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)
 - [lwh 小说记忆实验与个人贡献报告](docs/lwh-contributions-and-report-20261202.md)
-- [lwh 小说记忆实验与贡献报告](docs/lwh-contributions-and-report-20261202.md)
+- [南航 API 实测与艾琳关系状态实验](docs/nuaa-evaluation-20261216.md)
