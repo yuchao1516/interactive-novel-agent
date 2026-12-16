@@ -4,7 +4,7 @@ import time
 from dataclasses import asdict, dataclass, field
 
 from .config import Config
-from .consistency import Proposal, parse, privacy_errors, text_errors
+from .consistency import Proposal, consultation_errors, parse, privacy_errors, text_errors
 from .llm import Completion, Model, ModelError
 from .memory import Memory, Vectorizer, build_summary, retrieve
 from .relationship import ATTITUDES, CONSULT, REFLECT, STAGE, current_action, outcome_action, reflect_target
@@ -46,7 +46,7 @@ VERIFIED_REFLECT_PROMPT = """
 CONSULT_PROMPT = """
 action 为 pact_consult 时，根据 npc_attitude.stance 用艾琳的口吻直接回答玩家，台词限两句。
 若要提及以往事件，只能依据 npc_attitude.basis。没有依据时只表达当下态度。
-台词只说明是否愿意一起查证及其条件。旁白限一句，不交付物品、不发布记录。claims 必须为空。"""
+台词只说明是否愿意一起查证及其条件。旁白限一句。不要描写或承诺交付抄本，也不要发布记录。claims 必须为空。"""
 
 
 @dataclass
@@ -266,8 +266,8 @@ class Agent:
                 action_audit = violations(world, session.facts, player, action)
                 privacy = privacy_errors(world, player, after, proposed)
                 prose = text_errors(world, player, action, after, proposed)
-                if action.id == CONSULT and (proposed.claims or not proposed.dialogue.strip()):
-                    prose.append("咨询需要艾琳的台词，并保留空 claims。")
+                if action.id == CONSULT:
+                    prose.extend(consultation_errors(proposed))
                 if verified_reflect:
                     expected = payload["verified_recap"]
                     if (proposed.action != expected["action"] or proposed.narrative != expected["narrative"]

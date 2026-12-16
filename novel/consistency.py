@@ -62,6 +62,22 @@ def privacy_errors(world: World, player: str, after: Facts, proposal: Proposal) 
     ][:1]
 
 
+def consultation_errors(proposal: Proposal) -> list[str]:
+    if proposal.claims or not proposal.dialogue:
+        return ["咨询需要艾琳的台词，并保留空 claims。"]
+    transfer = re.compile(
+        r"(?:把|将)(?:它|(?:这份|那份)?(?:抄本|副本))(?:直接)?(?:交给|递给|借给)你"
+        r"|(?:你|玩家)(?:已经|已|可以|能)?(?:拿走|带走|接过|拿到|收到)(?:了)?(?:这份|那份)?(?:抄本|副本)"
+    )
+    for text in (proposal.narrative, proposal.dialogue):
+        for clause in re.split(r"[，。！？；：\n]", text):
+            for match in transfer.finditer(clause):
+                if not re.search(r"(?:不|没|不能|不会|不愿|不可以|不放心|不打算|拒绝)(?:再|直接)?$",
+                                 clause[:match.start()]):
+                    return ["咨询只讨论共同核查，不能描述抄本已交付或承诺交付。"]
+    return []
+
+
 def text_errors(world: World, player: str, action: Action, after: Facts, proposal: Proposal) -> list[str]:
     errors = []
     visible = world.public_facts(after, player)

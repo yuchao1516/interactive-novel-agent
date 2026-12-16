@@ -1,6 +1,8 @@
 import json
 from dataclasses import asdict, replace
 
+import pytest
+
 from app import create_app
 from novel.agent import Agent, Session
 from novel.config import load_config
@@ -131,6 +133,32 @@ def test_consultation_fallback_requires_guide_to_be_present(monkeypatch):
     before = session.facts.copy()
     denied = agent.play(world, session, "能继续合作吗？", selected=CONSULT)
     assert not denied.accepted and not denied.dialogue and denied.attempts == 0
+    assert session.facts == before
+
+
+@pytest.mark.parametrize(("narrative", "dialogue"), [
+    ("艾琳回答。", "你先把原记录和更正一起摆出来，我确认无误，就把它交给你。"),
+    ("你已经拿到了抄本。", "我们可以一起核对。"),
+])
+def test_consultation_rejects_transfer_and_accepts_refusal(monkeypatch, narrative, dialogue):
+    world = load_worlds()["castle"]
+    session = Session.start(world, "lead", relationship_story=True)
+    model = MockLLM()
+    agent = Agent(model, replace(load_config(), repair_retries=1), Vectorizer())
+    refusal = "我不会把抄本交给你，但可以一起核对。"
+    proposals = iter(((narrative, dialogue), ("艾琳回答。", refusal)))
+
+    def complete(system, payload):
+        current_narrative, current_dialogue = next(proposals)
+        return Completion(json.dumps({"action": CONSULT, "narrative": current_narrative,
+                                      "dialogue": current_dialogue, "claims": {}}, ensure_ascii=False), 0)
+
+    monkeypatch.setattr(model, "complete", complete)
+    before = session.facts.copy()
+    result = agent.play(world, session, "能把抄本交给我吗？", selected=CONSULT)
+    assert result.accepted and result.dialogue == refusal
+    assert result.attempts == 2 and len(result.errors) == 1
+    assert "承诺交付" in result.errors[0][0]
     assert session.facts == before
 
 
