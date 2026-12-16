@@ -1,12 +1,14 @@
 import json
 from dataclasses import asdict, replace
 
+import pytest
+
 from app import create_app
 from novel.agent import Agent, Session
 from novel.config import load_config
-from novel.llm import Completion, MockLLM
+from novel.llm import Completion, MockLLM, ModelError
 from novel.memory import Memory, Vectorizer
-from novel.relationship import REFLECT
+from novel.relationship import CONSULT, REFLECT
 from novel.state import load_worlds
 from novel.storage import Storage
 
@@ -80,6 +82,84 @@ def test_unconfirmed_choices_and_legacy_snapshot(tmp_path):
     denied = post(client, query, "turn", action="pact_keep")
     assert denied["story"]["history"][-1]["accepted"] is False
     assert denied["story"]["pact"]["events"] == []
+
+
+def test_same_consultation_reflects_branch_and_repair(tmp_path):
+    client = create_app(database=tmp_path / "attitude.sqlite3").test_client()
+    root = post(client, {"revision": 0}, "start", world="castle", player="lead")
+    promised = post(client, root, "turn", action="pact_make")
+    kept = post(client, promised, "turn", action="pact_keep")
+    alternate = post(client, kept, "timelines/fork", name="提前公开", point="pact")
+    broken = post(client, alternate, "turn", action="pact_break")
+
+    request = "艾琳，你愿意把那份抄本交给我吗？"
+    cautious = post(client, broken, "turn", text=request)
+    repaired = post(client, cautious, "turn", action="pact_repair")
+    recovering = post(client, repaired, "turn", text=request)
+    kept_line = post(client, recovering, "timelines/switch", timeline=kept["story"]["timeline"]["active"])
+    willing = post(client, kept_line, "turn", text=request)
+
+    for before, after, phrase in ((broken, cautious, "当面"), (repaired, recovering, "更正"),
+                                  (kept_line, willing, "按约")):
+        turn = after["story"]["history"][-1]
+        assert turn["accepted"] and turn["action"] == CONSULT
+        assert phrase in turn["dialogue"]
+        assert after["story"]["pact"] == before["story"]["pact"]
+        assert after["story"]["items"] == before["story"]["items"]
+
+    away = post(client, willing, "turn", action="move_search")
+    assert "attitude" not in away["story"]["pact"]
+    assert CONSULT not in {action["id"] for action in away["story"]["actions"]}
+
+
+def test_consultation_fallback_requires_guide_to_be_present(monkeypatch):
+    world = load_worlds()["castle"]
+    setup = Agent(MockLLM(), load_config(), Vectorizer())
+    session = Session.start(world, "lead", relationship_story=True)
+    for action in ("pact_make", "pact_break"):
+        assert setup.play(world, session, "准备", selected=action).accepted
+
+    def unavailable(system, payload):
+        raise ModelError("模型不可用")
+
+    agent = Agent(MockLLM(), load_config(), Vectorizer())
+    monkeypatch.setattr(agent.model, "complete", unavailable)
+    before = session.facts.copy()
+    reply = agent.play(world, session, "能继续合作吗？", selected=CONSULT)
+    assert reply.accepted and reply.model_error and "当面" in reply.dialogue
+    assert session.facts == before
+
+    assert setup.play(world, session, "前往钟楼", selected="move_search").accepted
+    before = session.facts.copy()
+    denied = agent.play(world, session, "能继续合作吗？", selected=CONSULT)
+    assert not denied.accepted and not denied.dialogue and denied.attempts == 0
+    assert session.facts == before
+
+
+@pytest.mark.parametrize(("narrative", "dialogue"), [
+    ("艾琳回答。", "你先把原记录和更正一起摆出来，我确认无误，就把它交给你。"),
+    ("你已经拿到了抄本。", "我们可以一起核对。"),
+])
+def test_consultation_rejects_transfer_and_accepts_refusal(monkeypatch, narrative, dialogue):
+    world = load_worlds()["castle"]
+    session = Session.start(world, "lead", relationship_story=True)
+    model = MockLLM()
+    agent = Agent(model, replace(load_config(), repair_retries=1), Vectorizer())
+    refusal = "我不会把抄本交给你，但可以一起核对。"
+    proposals = iter(((narrative, dialogue), ("艾琳回答。", refusal)))
+
+    def complete(system, payload):
+        current_narrative, current_dialogue = next(proposals)
+        return Completion(json.dumps({"action": CONSULT, "narrative": current_narrative,
+                                      "dialogue": current_dialogue, "claims": {}}, ensure_ascii=False), 0)
+
+    monkeypatch.setattr(model, "complete", complete)
+    before = session.facts.copy()
+    result = agent.play(world, session, "能把抄本交给我吗？", selected=CONSULT)
+    assert result.accepted and result.dialogue == refusal
+    assert result.attempts == 2 and len(result.errors) == 1
+    assert "承诺交付" in result.errors[0][0]
+    assert session.facts == before
 
 
 def test_grounded_dialogue_rejects_foreign_id_and_filters_private_records():

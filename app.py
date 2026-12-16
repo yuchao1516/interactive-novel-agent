@@ -12,7 +12,7 @@ from novel.agent import METHODS, Agent, Session
 from novel.config import load_config
 from novel.llm import MockLLM, ModelError, RemoteLLM
 from novel.memory import Vectorizer
-from novel.relationship import LABELS, STAGE, stage_label
+from novel.relationship import ATTITUDES, CONSULT, LABELS, STAGE, stage_label
 from novel.state import PLAYERS, ROOT, load_worlds, violations
 from novel.storage import Conflict, Storage
 
@@ -92,6 +92,8 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
                 "events": [{"turn": mem.turn, "text": mem.content} for mem in session.memories
                            if mem.kind == "relationship" and mem.visible_to(player)],
             }
+            if not violations(world, facts, player, actions[CONSULT]):
+                display["pact"]["attitude"] = ATTITUDES[facts[STAGE]][0]
         response["story"] = display
         return response
 

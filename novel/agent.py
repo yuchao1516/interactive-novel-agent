@@ -4,10 +4,10 @@ import time
 from dataclasses import asdict, dataclass, field
 
 from .config import Config
-from .consistency import Proposal, parse, privacy_errors, text_errors
+from .consistency import Proposal, consultation_errors, parse, privacy_errors, text_errors
 from .llm import Completion, Model, ModelError
 from .memory import Memory, Vectorizer, build_summary, retrieve
-from .relationship import REFLECT, STAGE, current_action, outcome_action, reflect_target
+from .relationship import ATTITUDES, CONSULT, REFLECT, STAGE, current_action, outcome_action, reflect_target
 from .state import Facts, World, project, violations
 
 METHODS = {
@@ -42,6 +42,11 @@ VERIFIED_REFLECT_PROMPT = """
 若 action 为 pact_reflect，payload.verified_recap 给出了已由程序核验的唯一展示结果。
 请原样复制其中的 action、narrative、dialogue、evidence_id；claims 必须是空对象。
 不得改写、扩写、补充情节或加入其他字段。evidence_id 为空时，不得引用其他记录。其他行动按通常规则处理。"""
+
+CONSULT_PROMPT = """
+action 为 pact_consult 时，根据 npc_attitude.stance 用艾琳的口吻直接回答玩家，台词限两句。
+若要提及以往事件，只能依据 npc_attitude.basis。没有依据时只表达当下态度。
+台词只说明是否愿意一起查证及其条件。旁白限一句。不要描写或承诺交付抄本，也不要发布记录。claims 必须为空。"""
 
 
 @dataclass
@@ -194,6 +199,12 @@ class Agent:
         evidence_by_id = {m.id: m for m in evidence}
         if relationship_story:
             payload["relationship_evidence"] = [memory_context(m) for m in evidence]
+        if CONSULT in legal and selected in (None, CONSULT):
+            stage = session.facts[STAGE]
+            target = current_action(stage)
+            basis = next((m for m in reversed(shared) if m.source.rsplit(":", 1)[-1] == target), None)
+            payload["npc_attitude"] = {"stage": stage, "stance": ATTITUDES[stage][0],
+                                       "basis": memory_context(basis) if basis else None}
         verified_recap = None
         if verified_mode:
             verified_recap = verified_reflect_text(verified_evidence[0] if verified_evidence else None, bool(shared))
@@ -215,6 +226,11 @@ class Agent:
         attempts = 0
         attempted_actions: list[str | None] = []
         selected_errors = violations(world, session.facts, player, actions[selected]) if selected else []
+        system = SYSTEM + PACT_PROMPT if relationship_story else SYSTEM
+        if verified_mode:
+            system += VERIFIED_REFLECT_PROMPT
+        if "npc_attitude" in payload:
+            system += CONSULT_PROMPT
         if selected_errors and not benchmark:
             errors.append(selected_errors)
         else:
@@ -225,9 +241,6 @@ class Agent:
                 attempted_actions.append(None)
                 proposed = None
                 try:
-                    system = SYSTEM + PACT_PROMPT if relationship_story else SYSTEM
-                    if verified_mode:
-                        system += VERIFIED_REFLECT_PROMPT
                     completion = self.model.complete(system, payload)
                     completions.append(completion)
                     proposed = parse(completion.content)
@@ -253,6 +266,8 @@ class Agent:
                 action_audit = violations(world, session.facts, player, action)
                 privacy = privacy_errors(world, player, after, proposed)
                 prose = text_errors(world, player, action, after, proposed)
+                if action.id == CONSULT:
+                    prose.extend(consultation_errors(proposed))
                 if verified_reflect:
                     expected = payload["verified_recap"]
                     if (proposed.action != expected["action"] or proposed.narrative != expected["narrative"]
@@ -262,7 +277,7 @@ class Agent:
                 text_audit = privacy + prose
                 rejected = (action_audit if constrain or not benchmark else [])
                 rejected = rejected + (privacy if isolate or not benchmark else [])
-                rejected = rejected + (prose if inspect_text or action.id == REFLECT or STAGE in action.effects else [])
+                rejected = rejected + (prose if inspect_text or action.id in (REFLECT, CONSULT) or STAGE in action.effects else [])
                 if rejected:
                     errors.append(rejected)
                     continue
@@ -283,6 +298,11 @@ class Agent:
             accepted = True
             action = actions[REFLECT]
 
+        consultation_fallback = not accepted and selected == CONSULT and CONSULT in legal
+        if consultation_fallback:
+            accepted = True
+            action = actions[CONSULT]
+
         session.turn = turn
         narrative = proposed.narrative if accepted and proposed else "故事停在原处。"
         dialogue = proposed.dialogue if accepted and proposed else ""
@@ -291,6 +311,9 @@ class Agent:
             narrative = verified_recap["narrative"]
             dialogue = verified_recap["dialogue"]
             cited = evidence[0] if evidence else None
+        if consultation_fallback:
+            narrative = "艾琳斟酌片刻，回答了你。"
+            dialogue = ATTITUDES[session.facts[STAGE]][1]
         if accepted and not benchmark and action.event and action.event not in narrative:
             narrative = f"{narrative}\n{action.event}"
         if accepted and not benchmark and action.dialogue and not dialogue:
