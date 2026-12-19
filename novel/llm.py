@@ -69,6 +69,9 @@ class MockLLM:
         response = {"action": action, "narrative": narrative, "dialogue": dialogue, "claims": claims}
         if action == CONSULT and (attitude := payload.get("npc_attitude")):
             response.update(narrative="艾琳斟酌片刻，回答了你。", dialogue=ATTITUDES[attitude["stage"]][1])
+            if attitude.get("memories"):
+                response.update(dialogue=attitude["replies"][0],
+                                evidence_id=attitude.get("focus_id", attitude["memories"][0]["id"]))
         if action == "pact_reflect":
             records = payload["relationship_evidence"]
             if records:

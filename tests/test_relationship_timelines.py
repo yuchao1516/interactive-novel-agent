@@ -187,3 +187,26 @@ def test_grounded_dialogue_rejects_foreign_id_and_filters_private_records():
     result = Agent(CitationProbe(), config, Vectorizer()).play(world, session, "我们的约定", selected=REFLECT)
     assert result.accepted and result.attempts == 2
     assert result.relationship_evidence["source"] == "turn:1:pact_make"
+
+
+def test_consult_rejects_real_but_irrelevant_event_after_correction(monkeypatch):
+    world = load_worlds()["castle"]
+    session = Session.start(world, "lead", relationship_story=True)
+    model = MockLLM()
+    agent = Agent(model, replace(load_config(), repair_retries=0), Vectorizer())
+    for action in ("pact_make", "pact_break", "pact_repair", "edition_guess", "edition_listen"):
+        assert agent.play(world, session, "准备", selected=action).accepted
+    before = session.facts.copy()
+
+    def wrong_source(system, payload):
+        attitude = payload["npc_attitude"]
+        correction = next(m for m in attitude["memories"] if m["source"].endswith(":pact_repair"))
+        return Completion(json.dumps({"action": CONSULT, "narrative": "艾琳回答。",
+                                      "dialogue": attitude["replies"][0], "claims": {},
+                                      "evidence_id": correction["id"]}), 0)
+
+    monkeypatch.setattr(model, "complete", wrong_source)
+    result = agent.play(world, session, "更正之前我违约那次，你还信任我吗？")
+    assert result.accepted and result.errors
+    assert result.relationship_evidence["source"].endswith(":pact_break")
+    assert session.facts == before

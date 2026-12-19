@@ -49,7 +49,7 @@ function refreshControls() {
   for (const id of ["save", "send", "action-text"]) byId(id).disabled = busy || !available;
   for (const id of ["world", "player", "method", "slot"]) byId(id).disabled = busy;
   byId("load").disabled = busy || !view?.slots.some(({slot}) => slot === Number(byId("slot").value));
-  for (const button of byId("actions").children) button.disabled = busy;
+  for (const button of document.querySelectorAll(".actions button")) button.disabled = busy;
   for (const button of byId("timeline-lines").querySelectorAll("button")) {
     button.disabled = busy || button.getAttribute("aria-current") === "true";
   }
@@ -101,6 +101,7 @@ function render() {
   renderSlots();
   renderTimelines(story?.timeline);
   byId("pact-panel").hidden = !story?.pact;
+  byId("edition").hidden = !story?.pact?.scene;
   if (!story) {
     refreshControls();
     return;
@@ -118,9 +119,11 @@ function render() {
     block.id = `turn-${entry.turn}`;
     block.append(node("p", `第 ${entry.turn} 轮 · ${entry.request}`, "request"), node("p", entry.narrative));
     if (entry.dialogue) block.append(node("p", `${entry.speaker}「${entry.dialogue}」`, "dialogue"));
-    if (entry.relationship_evidence) {
-      const source = entry.relationship_evidence;
-      const evidence = node("a", `经历依据 · 第 ${source.turn} 轮`, "evidence-link");
+    const sources = entry.attitude_sources?.length ? entry.attitude_sources : [entry.relationship_evidence].filter(Boolean);
+    for (const source of sources) {
+      const primary = entry.attitude_sources?.length && entry.relationship_evidence?.id === source.id;
+      const evidence = node("a", `${primary ? "本次追问" : "经历依据"} · 第 ${source.turn} 轮`, "evidence-link");
+      evidence.title = source.content;
       evidence.href = `#turn-${source.turn}`;
       block.append(evidence);
     }
@@ -128,12 +131,17 @@ function render() {
     history.append(block);
   }
   history.scrollTop = story.history.length ? history.scrollHeight : 0;
-  byId("actions").replaceChildren(...story.actions.map(({id, label}) => {
-    const button = node("button", label);
+  byId("edition-scene").textContent = story.pact?.scene ?? "";
+  byId("edition-options").replaceChildren();
+  byId("actions").replaceChildren();
+  for (const {id, label} of story.actions) {
+    const askWhy = id === "pact_consult" && story.pact?.impression;
+    const button = node("button", askWhy ? "问艾琳为何这样看我" : label);
     button.type = "button";
     button.addEventListener("click", () => turn({action: id}));
-    return button;
-  }));
+    const group = id.startsWith("edition_") ? "edition-options" : "actions";
+    byId(group).append(button);
+  }
   const labels = {active: "进行中", locked: "尚未解锁", complete: "已完成"};
   byId("tasks").replaceChildren(...story.tasks.map(({name, state}, index) => {
     const item = node("li", name);
@@ -150,6 +158,9 @@ function render() {
     byId("pact-stage").textContent = story.pact.attitude
       ? `${story.pact.stage} · 艾琳${story.pact.attitude}`
       : story.pact.stage;
+    const impression = story.pact.impression;
+    byId("impression").hidden = !impression;
+    if (impression) byId("impression").textContent = `${impression.care} · ${impression.voice}`;
     byId("pact-events").replaceChildren(...story.pact.events.map(({turn, text}) => {
       const item = node("li", text);
       const source = node("a", `第 ${turn} 轮`, "evidence-link");

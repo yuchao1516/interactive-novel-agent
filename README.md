@@ -20,6 +20,8 @@ python -m venv .venv
 
 ## 配置真实模型
 
+校勘支线「缺失的一行」的玩法、记忆策略及 16 条离线对照见[艾琳的长期记忆](docs/eileen-memory.md)。[真实模型实验](docs/verification/eileen-memory-comparison/qwen-report.md)记录了 14 个延迟追问的对照、失败案例与优化前后用量。
+
 ```powershell
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m pip install -r requirements-semantic.txt

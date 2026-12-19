@@ -74,6 +74,10 @@ h3 { font-size: .9rem; color: var(--gold); margin: 0 0 .4rem; }
 .turn:target { box-shadow: inset .2rem 0 var(--gold); padding-inline-start: .65rem; }
 .interaction { padding: .9rem clamp(1rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
 .actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+#edition { border-left: 2px solid var(--gold); padding: .6rem .85rem; margin-bottom: .8rem; background: #26242a; }
+#edition h3, #impression { color: var(--gold); font-size: .92rem; margin: 0; }
+#edition p { margin: .4rem 0 .65rem; }
+#edition-options button { border-color: #977b55; }
 .actions button { font-size: .9rem; background: #232a35; }
 .composer { display: flex; align-items: stretch; gap: .5rem; }
 .composer textarea { flex: 1; min-width: 0; padding: .6rem; resize: vertical; }
