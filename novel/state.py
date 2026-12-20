@@ -70,7 +70,7 @@ class World:
             or key.split(":")[1] == player
         }
 
-    def actions(self, player: str) -> dict[str, Action]:
+    def actions(self, player: str, relationship_story: bool = False) -> dict[str, Action]:
         pos, key, clue = f"at:{player}", f"held:{player}:key", f"held:{player}:clue"
         trust = f"trust:{player}:guide"
         guide_name = self.characters["guide"]["name"]
@@ -107,6 +107,10 @@ class World:
         for place, name in self.locations.items():
             actions.append(Action(f"move_{place}", "move", place, f"前往{name}", (f"进入{name}", f"去{name}", f"返回{name}"),
                                   {f"open:{place}": True}, {pos: place}, f"抵达{name}。"))
+        if relationship_story:
+            from .relationship import pact_actions
+
+            actions.extend(pact_actions(together))
         return {action.id: action for action in actions}
 
 
@@ -143,6 +147,7 @@ def violations(world: World, facts: Facts, player: str, action: Action) -> list[
                 "open:vault": f"{world.locations['vault']}已解锁",
                 "task:main": "主线状态",
                 "task:side": "支线状态",
+                "relationship:pact": "见证约定进度",
             }.get(key, key)
             errors.append(f"未满足「{label}」的行动条件（{key} 需要 {expected}）。")
     return errors

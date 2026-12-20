@@ -16,7 +16,11 @@ python -m venv .venv
 
 每轮自动记录进度。「保存」可覆盖所选的三个独立存档位之一，「读取」恢复当时的剧情状态、记忆和历史。站点通过同一浏览器的 Cookie 识别进度。SQLite 文件默认保存在 `runtime/story.sqlite3`，可用 `--database <路径>` 指定其他位置。
 
+《迷雾古堡》新局可以开启「艾琳的见证约定」。分别体验遵守与打破约定，然后让艾琳回顾，并点击对白下方的证据链接。通过「平行时间线」可从约定刚成立的回合分叉和切换。支线存档读取会从存档点打开一条回放线。见[设计、演示路线和对照评测](docs/relationship-timelines.md)。
+
 ## 配置真实模型
+
+校勘支线「缺失的一行」的玩法、记忆策略及 16 条离线对照见[艾琳的长期记忆](docs/eileen-memory.md)。[真实模型实验](docs/verification/eileen-memory-comparison/qwen-report.md)记录了 14 个延迟追问的对照、失败案例与优化前后用量。
 
 ```powershell
 Copy-Item .env.example .env
@@ -34,6 +38,8 @@ Copy-Item .env.example .env
 本地演示由 Waitress 提供服务。需要独立部署时，用 `--host 0.0.0.0 --port 8000` 监听部署环境的网络，给 `--database` 配置持久目录。通过 HTTPS 反向代理访问时，加上 `--secure-cookie`。调用付费模型的服务应在私有网络中演示，或由部署环境限制访问。
 
 ## 测试与实验
+
+本周进度见[2026 年 12 月 19 日团队与个人报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)，包含三位成员的工作、南航模型实验与 qwen-plus 延迟记忆对照。上期艾琳支线的双 Agent 评分与回归结果见[12 月 12 日复核报告](docs/verification/relationship-verified-recap-20261212/main-review.md)。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -57,4 +63,4 @@ Copy-Item .env.example .env
 - [lwh 团队阶段进度与分工](docs/team-progress-lwh-20261202.md)
 - [lwh 课程阶段报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)
 - [lwh 小说记忆实验与个人贡献报告](docs/lwh-contributions-and-report-20261202.md)
-- [lwh 小说记忆实验与贡献报告](docs/lwh-contributions-and-report-20261202.md)
+- [南航 API 实测与艾琳关系状态实验](docs/nuaa-evaluation-20261216.md)

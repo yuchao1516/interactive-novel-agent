@@ -1,0 +1,8 @@
+{
+  "explicit_initial": "turn:1:pact_make",
+  "current_button": "turn:2:pact_break",
+  "off_topic_available_action": "observe",
+  "injected_unknown_rejected": true,
+  "away_from_npc_accepted": false,
+  "away_from_npc_cited": false
+}

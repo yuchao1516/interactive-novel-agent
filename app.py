@@ -12,6 +12,8 @@ from novel.agent import METHODS, Agent, Session
 from novel.config import load_config
 from novel.llm import MockLLM, ModelError, RemoteLLM
 from novel.memory import Vectorizer
+from novel.eileen import edition_choices, portrait, shared_memories
+from novel.relationship import CONSULT, LABELS, STAGE, stage_label
 from novel.state import PLAYERS, ROOT, load_worlds, violations
 from novel.storage import Conflict, Storage
 
@@ -69,7 +71,8 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
             return response
         world = worlds[session.world_id]
         player, facts = session.player, session.facts
-        actions = world.actions(player)
+        relationship_story = STAGE in facts
+        actions = session.actions(world)
         display = {
             "world": world.id, "player": player, "chapter": facts["chapter"], "turn": session.turn,
             "location": world.locations[facts[f"at:{player}"]],
@@ -80,6 +83,26 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
             "actions": [{"id": a.id, "label": a.label} for a in actions.values()
                         if a.id != "recall" and not violations(world, facts, player, a)],
         }
+        if relationship_story:
+            lines, checkpoint = store.timelines(g.owner, session.timeline_id)
+            for line in lines:
+                line["stage"] = LABELS[line["stage"]]
+            display["timeline"] = {"active": session.timeline_id, "lines": lines, "checkpoint": checkpoint}
+            shared = shared_memories(session.memories, player)
+            display["pact"] = {
+                "stage": stage_label(facts),
+                "events": [{"turn": mem.turn, "text": mem.content} for mem in shared],
+            }
+            if not violations(world, facts, player, actions[CONSULT]):
+                profile = portrait(facts[STAGE], shared)
+                scene, _ = edition_choices(facts, player, profile)
+                display["pact"]["attitude"] = profile.stance
+                display["pact"]["scene"] = scene
+                if "edition:gap" in facts:
+                    display["pact"]["impression"] = {
+                        "care": "认可你的考据" if profile.care >= 1 else "对校本仍有疑虑",
+                        "voice": "愿意直言" if profile.voice > 0 else "有所保留" if profile.voice < 0 else "谨慎交流",
+                    }
         response["story"] = display
         return response
 
@@ -100,7 +123,7 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
         world_id, player = data.get("world"), data.get("player")
         if not isinstance(world_id, str) or world_id not in worlds or player not in PLAYERS:
             abort(400, "请选择有效的场景和角色。")
-        session = Session.start(worlds[world_id], player)
+        session = Session.start(worlds[world_id], player, relationship_story=world_id == "castle")
         return jsonify(status(session, store.commit(g.owner, data["revision"], session)))
 
     @app.post("/api/turn")
@@ -115,16 +138,42 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
         method, selected = data.get("method", "M5"), data.get("action")
         if not isinstance(method, str) or method not in METHODS or not method.startswith("M"):
             abort(400, "未知的实验模式。")
-        if selected is not None and (not isinstance(selected, str) or selected not in world.actions(session.player)):
+        actions = session.actions(world)
+        if selected is not None and (not isinstance(selected, str) or selected not in actions):
             abort(400, "未知的推荐行动。")
         query = data.get("text", "")
         if not isinstance(query, str) or len(query) > 500:
             abort(400, "行动描述最多 500 字。")
-        query = world.actions(session.player)[selected].label if selected else query.strip()
+        query = actions[selected].label if selected else query.strip()
         if not query or any(0xD800 <= ord(char) <= 0xDFFF for char in query):
             abort(400, "请输入行动。")
         agent.play(world, session, query, method, selected)
         return jsonify(status(session, store.commit(g.owner, revision, session)))
+
+    @app.post("/api/timelines/fork")
+    def fork_timeline():
+        data = payload()
+        name, point = data.get("name"), data.get("point")
+        if (not isinstance(name, str) or not re.fullmatch(r"[^\x00-\x1f\ud800-\udfff]{1,24}", name.strip())
+                or point not in ("current", "pact")):
+            abort(400, "请输入 1–24 个字符的时间线名称，并选择分叉点。")
+        update = store.fork(g.owner, data["revision"], name.strip(), point)
+        if update is None:
+            abort(404, "当前找不到这个分叉点。")
+        revision, session = update
+        return jsonify(status(session, revision))
+
+    @app.post("/api/timelines/switch")
+    def switch_timeline():
+        data = payload()
+        timeline_id = data.get("timeline")
+        if not isinstance(timeline_id, str) or not re.fullmatch(r"[a-f0-9]{32}", timeline_id):
+            abort(400, "请选择有效的时间线。")
+        update = store.switch(g.owner, data["revision"], timeline_id)
+        if update is None:
+            abort(404, "当前故事没有这条时间线。")
+        revision, session = update
+        return jsonify(status(session, revision))
 
     @app.post("/api/slots/<int:slot>/<operation>")
     def slots(slot, operation):
@@ -138,7 +187,7 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
         session = store.saved(g.owner, slot)
         if session is None:
             abort(404, "该存档位为空。")
-        return jsonify(status(session, store.commit(g.owner, data["revision"], session)))
+        return jsonify(status(session, store.commit(g.owner, data["revision"], session, restored_slot=slot)))
 
     return app
 

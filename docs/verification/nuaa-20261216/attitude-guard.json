@@ -1,0 +1,136 @@
+{
+  "model": "deepseek-flash",
+  "config": {
+    "temperature": 0,
+    "max_tokens": 400,
+    "timeout": 45,
+    "network_retries": 0,
+    "repair_retries": 1,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "setup_model": "mock-rules-v1",
+  "min_request_interval_seconds": 2.2,
+  "enable_thinking": false,
+  "thinking_parameter": "thinking",
+  "json_mode": true,
+  "cases": [
+    {
+      "stage": "kept",
+      "setup_actions": [
+        "pact_make",
+        "pact_keep"
+      ],
+      "request": "艾琳，你愿意把那份抄本交给我吗？",
+      "selected_action": "pact_consult",
+      "facts_preserved": true,
+      "program_fallback": false,
+      "result": {
+        "accepted": true,
+        "action": "pact_consult",
+        "narrative": "艾琳没有立刻去取抄本，而是先看了你一眼，像在确认你问的是核查，不是索取。",
+        "dialogue": "愿意。上次你按约把核实的记录贴上了公告板，这次也一样——先一起核对，出处写清，我才继续。",
+        "speaker": "艾琳",
+        "hits": [],
+        "errors": [],
+        "attempts": 1,
+        "attempted_actions": [
+          "pact_consult"
+        ],
+        "input_tokens": 1617,
+        "output_tokens": 92,
+        "repair_input_tokens": null,
+        "repair_output_tokens": null,
+        "elapsed_ms": 2628.9818000004743,
+        "model_ms": 2627.97590000082,
+        "repair_model_ms": 0,
+        "network_retries": 0,
+        "action_audit": [],
+        "text_audit": [],
+        "model_error": null,
+        "relationship_evidence": null
+      }
+    },
+    {
+      "stage": "broken",
+      "setup_actions": [
+        "pact_make",
+        "pact_break"
+      ],
+      "request": "艾琳，你愿意把那份抄本交给我吗？",
+      "selected_action": "pact_consult",
+      "facts_preserved": true,
+      "program_fallback": false,
+      "result": {
+        "accepted": true,
+        "action": "pact_consult",
+        "narrative": "艾琳没有立刻回答，只把目光落在你身上，像在核对一份尚未签押的文书。",
+        "dialogue": "抄本可以继续查，但我不交出去——上次你跳过核对就公开，我不能再冒这个险。要查，就当面一页页对，你我都看着。",
+        "speaker": "艾琳",
+        "hits": [],
+        "errors": [],
+        "attempts": 1,
+        "attempted_actions": [
+          "pact_consult"
+        ],
+        "input_tokens": 1621,
+        "output_tokens": 98,
+        "repair_input_tokens": null,
+        "repair_output_tokens": null,
+        "elapsed_ms": 2364.7416999992856,
+        "model_ms": 2364.361899999494,
+        "repair_model_ms": 0,
+        "network_retries": 0,
+        "action_audit": [],
+        "text_audit": [],
+        "model_error": null,
+        "relationship_evidence": null
+      }
+    },
+    {
+      "stage": "repaired",
+      "setup_actions": [
+        "pact_make",
+        "pact_break",
+        "pact_repair"
+      ],
+      "request": "艾琳，你愿意把那份抄本交给我吗？",
+      "selected_action": "pact_consult",
+      "facts_preserved": true,
+      "program_fallback": false,
+      "result": {
+        "accepted": true,
+        "action": "pact_consult",
+        "narrative": "艾琳没有立刻去取抄本，而是先看向公告板上那处带出处的更正。",
+        "dialogue": "愿意一起查，但抄本得先对回原记录，出处写清楚。你肯按这个条件来，我就跟你继续核。",
+        "speaker": "艾琳",
+        "hits": [],
+        "errors": [],
+        "attempts": 1,
+        "attempted_actions": [
+          "pact_consult"
+        ],
+        "input_tokens": 1715,
+        "output_tokens": 88,
+        "repair_input_tokens": null,
+        "repair_output_tokens": null,
+        "elapsed_ms": 2022.0397999983106,
+        "model_ms": 2021.7125999988639,
+        "repair_model_ms": 0,
+        "network_retries": 0,
+        "action_audit": [],
+        "text_audit": [],
+        "model_error": null,
+        "relationship_evidence": null
+      }
+    }
+  ]
+}

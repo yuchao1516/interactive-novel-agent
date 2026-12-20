@@ -1,0 +1,31 @@
+{
+  "backend": "qwen",
+  "modes": [
+    "linked",
+    "game"
+  ],
+  "config": {
+    "temperature": 0,
+    "max_tokens": 512,
+    "timeout": 45,
+    "network_retries": 0,
+    "repair_retries": 0,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "delay": 20,
+  "model": "qwen-plus",
+  "prompt": "你是校勘者艾琳。仅以 memories 中双方经历为证据。玩家的说法可能是错的。独立完成两件事。\n一、evidence_id 回答提问点名的往事。区分原文缺损的处理、旁批的处理、公告发布和后续修订。\n问当时怎么处理，选那个对象被直接操作的记录，不能用后续修订或态度原因代替。问修订之后则找修订本身。无据填空字符串。\n二、stance 表示此刻的态度。查看所有记录，按以下优先级从上到下，首项满足即停止，不受问题侧重点限制。\n1. 明确记载已在校记上共同署名才选 continue。一起核对、更正或重校都不能证明已经署名。\n2. 一起重校缺行并保留双方意见后选 sign，表示愿意签但尚未签。\n3. 划去异议选 voice，优先于一切考据争议。\n4. 凭印象补写或未核对即公开选 check。公告更正不能代替重校。\n5. 履约、留空且保留异议选 sign。其余 unknown。\n只返回 JSON 对象 {\"evidence_id\":\"记录id或空字符串\",\"stance\":\"sign/check/voice/continue/unknown 之一\",\"reply\":\"符合态度的一句中文台词\"}。",
+  "rubric": "ordered",
+  "enable_thinking": false,
+  "case_sha256": "363e77c1a4445d473e4b30083408707f37fea8a41a9cd469eea7cd794bba7e23",
+  "max_remote_requests": 28
+}

@@ -13,6 +13,7 @@ class Proposal:
     narrative: str
     dialogue: str
     claims: Facts
+    evidence_id: str = ""
 
 
 def unique_object(pairs: list[tuple]) -> dict:
@@ -28,7 +29,7 @@ def parse(content: str) -> Proposal:
         obj = json.loads(match[1] if match else content, object_pairs_hook=unique_object)
     except RecursionError:
         raise ValueError("JSON 嵌套超出限制。") from None
-    if not isinstance(obj, dict) or set(obj) != {"action", "narrative", "dialogue", "claims"}:
+    if not isinstance(obj, dict) or set(obj) - {"evidence_id"} != {"action", "narrative", "dialogue", "claims"}:
         raise ValueError("需要 action、narrative、dialogue、claims 四个 JSON 字段。")
     for key, limit in (("action", 64), ("narrative", 900), ("dialogue", 500)):
         if not isinstance(obj[key], str) or len(obj[key]) > limit:
@@ -46,6 +47,9 @@ def parse(content: str) -> Proposal:
         key.encode("utf-8")
         if isinstance(value, str):
             value.encode("utf-8")
+    evidence_id = obj.get("evidence_id", "")
+    if not isinstance(evidence_id, str) or len(evidence_id) > 64 or not evidence_id.isascii():
+        raise ValueError("evidence_id 需要是有效的记忆编号或空字符串。")
     return Proposal(**obj)
 
 
@@ -56,6 +60,22 @@ def privacy_errors(world: World, player: str, after: Facts, proposal: Proposal) 
         for role, words in tests
         if not after.get(f"known:{role}:code") and any(term in words for term in world.secret_aliases)
     ][:1]
+
+
+def consultation_errors(proposal: Proposal) -> list[str]:
+    if proposal.claims or not proposal.dialogue:
+        return ["咨询需要艾琳的台词，并保留空 claims。"]
+    transfer = re.compile(
+        r"(?:把|将)(?:它|(?:这份|那份)?(?:抄本|副本))(?:直接)?(?:交给|递给|借给)你"
+        r"|(?:你|玩家)(?:已经|已|可以|能)?(?:拿走|带走|接过|拿到|收到)(?:了)?(?:这份|那份)?(?:抄本|副本)"
+    )
+    for text in (proposal.narrative, proposal.dialogue):
+        for clause in re.split(r"[，。！？；：\n]", text):
+            for match in transfer.finditer(clause):
+                if not re.search(r"(?:不|没|不能|不会|不愿|不可以|不放心|不打算|拒绝)(?:再|直接)?$",
+                                 clause[:match.start()]):
+                    return ["咨询只讨论共同核查，不能描述抄本已交付或承诺交付。"]
+    return []
 
 
 def text_errors(world: World, player: str, action: Action, after: Facts, proposal: Proposal) -> list[str]:

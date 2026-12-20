@@ -1,0 +1,153 @@
+{
+  "model": "deepseek-flash",
+  "config": {
+    "temperature": 0,
+    "max_tokens": 400,
+    "timeout": 45,
+    "network_retries": 0,
+    "repair_retries": 1,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "setup_model": "mock-rules-v1",
+  "min_request_interval_seconds": 2.2,
+  "enable_thinking": false,
+  "json_mode": true,
+  "cases": [
+    {
+      "stage": "kept",
+      "setup_actions": [
+        "pact_make",
+        "pact_keep"
+      ],
+      "request": "????????????????",
+      "selected_action": "pact_consult",
+      "facts_preserved": true,
+      "result": {
+        "accepted": false,
+        "action": null,
+        "narrative": "故事停在原处。",
+        "dialogue": "",
+        "speaker": null,
+        "hits": [],
+        "errors": [
+          [
+            "Unterminated string starting at: line 1 column 41 (char 40)"
+          ],
+          [
+            "Expecting value: line 1 column 1 (char 0)"
+          ]
+        ],
+        "attempts": 2,
+        "attempted_actions": [
+          null,
+          null
+        ],
+        "input_tokens": 3253,
+        "output_tokens": 800,
+        "repair_input_tokens": 1639,
+        "repair_output_tokens": 400,
+        "elapsed_ms": 11750.149100000272,
+        "model_ms": 11749.852400000236,
+        "repair_model_ms": 6065.623599999526,
+        "network_retries": 0,
+        "action_audit": [],
+        "text_audit": [],
+        "model_error": null,
+        "relationship_evidence": null
+      }
+    },
+    {
+      "stage": "broken",
+      "setup_actions": [
+        "pact_make",
+        "pact_break"
+      ],
+      "request": "????????????????",
+      "selected_action": "pact_consult",
+      "facts_preserved": true,
+      "result": {
+        "accepted": false,
+        "action": null,
+        "narrative": "故事停在原处。",
+        "dialogue": "",
+        "speaker": null,
+        "hits": [],
+        "errors": [
+          [
+            "Expecting value: line 1 column 1 (char 0)"
+          ],
+          [
+            "Unterminated string starting at: line 3 column 16 (char 45)"
+          ]
+        ],
+        "attempts": 2,
+        "attempted_actions": [
+          null,
+          null
+        ],
+        "input_tokens": 3258,
+        "output_tokens": 800,
+        "repair_input_tokens": 1640,
+        "repair_output_tokens": 400,
+        "elapsed_ms": 11341.182500000286,
+        "model_ms": 11340.895200000887,
+        "repair_model_ms": 5802.597500000047,
+        "network_retries": 0,
+        "action_audit": [],
+        "text_audit": [],
+        "model_error": null,
+        "relationship_evidence": null
+      }
+    },
+    {
+      "stage": "repaired",
+      "setup_actions": [
+        "pact_make",
+        "pact_break",
+        "pact_repair"
+      ],
+      "request": "????????????????",
+      "selected_action": "pact_consult",
+      "facts_preserved": true,
+      "result": {
+        "accepted": true,
+        "action": "pact_consult",
+        "narrative": "暴风雨拍打着格林堡的窗格，吊桥已收，钟楼里那口钟比往常早响了一次。档案室的门仍锁着，艾琳站在走廊尽头，手边是她那本记满出处的册子。你把话问出口：她还愿不愿意继续核查抄本。她没有立刻回答，先看了你一眼，像是在确认你要的是哪种合作——是又贴一份没核过的抄本上公告板，还是照上次更正那样，把原记录和出处一并摆出来。",
+        "dialogue": "愿意，但得先说清怎么核：原文、转抄、更正，三样一起摆，谁都能自己查。上次那份更正你留了出处，这次也照这个规矩来。",
+        "speaker": "艾琳",
+        "hits": [],
+        "errors": [
+          [
+            "Unterminated string starting at: line 1 column 41 (char 40)"
+          ]
+        ],
+        "attempts": 2,
+        "attempted_actions": [
+          null,
+          "pact_consult"
+        ],
+        "input_tokens": 3449,
+        "output_tokens": 776,
+        "repair_input_tokens": 1737,
+        "repair_output_tokens": 376,
+        "elapsed_ms": 11450.179900000876,
+        "model_ms": 11449.806500000705,
+        "repair_model_ms": 5698.8148000000365,
+        "network_retries": 0,
+        "action_audit": [],
+        "text_audit": [],
+        "model_error": null,
+        "relationship_evidence": null
+      }
+    }
+  ]
+}

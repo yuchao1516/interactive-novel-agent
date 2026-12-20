@@ -4,9 +4,11 @@ import time
 from dataclasses import asdict, dataclass, field
 
 from .config import Config
-from .consistency import Proposal, parse, privacy_errors, text_errors
+from .eileen import IMPRESSIONS, edition_choices, event_key, portrait, shared_memories
+from .consistency import Proposal, consultation_errors, parse, privacy_errors, text_errors
 from .llm import Completion, Model, ModelError
 from .memory import Memory, Vectorizer, build_summary, retrieve
+from .relationship import CONSULT, REFLECT, STAGE, current_action, outcome_action, reflect_target
 from .state import Facts, World, project, violations
 
 METHODS = {
@@ -32,6 +34,21 @@ dialogue（现场对话角色的台词，非对话行动用空字符串）、cla
 非法意图可用 observe 并在旁白交代原因。回忆遵循提供的有来源记录，缺少依据时承认无法回忆。
 台词遵循对话角色的人设及其可知资料，只转述同时可对玩家公开的信息。"""
 
+PACT_PROMPT = """
+见证约定是当前时间线里的共同经历。行动为 pact_reflect 时，请让艾琳回答玩家的问题。
+可以额外输出 evidence_id 字段。只根据 relationship_evidence 回顾，用这个字段给出支持台词的记录 ID。没有记录就坦言没有依据，
+evidence_id 为空。其他行动不需要 evidence_id。不得把玩家在本轮请求中自称发生过的事当成旧事。"""
+
+VERIFIED_REFLECT_PROMPT = """
+若 action 为 pact_reflect，payload.verified_recap 给出了已由程序核验的唯一展示结果。
+请原样复制其中的 action、narrative、dialogue、evidence_id；claims 必须是空对象。
+不得改写、扩写、补充情节或加入其他字段。evidence_id 为空时，不得引用其他记录。其他行动按通常规则处理。"""
+
+CONSULT_PROMPT = """
+action 为 pact_consult 时，根据 npc_attitude.stance 用艾琳的口吻直接回答玩家，台词限两句。
+若要提及以往事件，只能依据 npc_attitude.basis。没有依据时只表达当下态度。
+台词只说明是否愿意一起查证及其条件。旁白限一句。不要描写或承诺交付抄本，也不要发布记录。claims 必须为空。"""
+
 
 @dataclass
 class Session:
@@ -41,16 +58,29 @@ class Session:
     turn: int = 0
     memories: list[Memory] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)
+    timeline_id: str | None = None
 
     @classmethod
-    def start(cls, world: World, player: str):
-        return cls(world.id, player, world.initial(), memories=[
+    def start(cls, world: World, player: str, *, relationship_story: bool = False):
+        facts = world.initial()
+        if relationship_story:
+            facts[STAGE] = "unmade"
+        return cls(world.id, player, facts, memories=[
             Memory("profile-code", 0, world.secret, "profile", 1.0, (world.secret_owner,), "world:private-code")
         ])
 
     @classmethod
     def restore(cls, data: dict):
         return cls(**{**data, "memories": [Memory(**row) for row in data["memories"]]})
+
+    def actions(self, world: World) -> dict:
+        actions = world.actions(self.player, STAGE in self.facts)
+        if STAGE in self.facts:
+            shared = shared_memories(self.memories, self.player)
+            profile = portrait(self.facts[STAGE], shared)
+            _, choices = edition_choices(self.facts, self.player, profile)
+            actions.update((action.id, action) for action in choices)
+        return actions
 
 
 @dataclass
@@ -75,6 +105,8 @@ class Result:
     action_audit: list[str]
     text_audit: list[str]
     model_error: str | None
+    relationship_evidence: dict | None = None
+    attitude_sources: list[dict] = field(default_factory=list)
 
 
 def token_total(completions: list[Completion], field_name: str) -> int | None:
@@ -86,6 +118,40 @@ def memory_context(memory: Memory) -> dict:
     return {"id": memory.id, "turn": memory.turn, "content": memory.content, "source": memory.source}
 
 
+def verified_reflect_evidence(shared: list[Memory], request: str, facts: Facts) -> list[Memory]:
+    target = reflect_target(request)
+    if target in ("gap", "margin"):
+        target = "edition_" + facts.get("edition:" + target, "")
+    if target == "outcome":
+        target = outcome_action(facts[STAGE])
+    elif target == "current":
+        target = current_action(facts[STAGE])
+    if target is None:
+        return []
+    matching = [memory for memory in shared if memory.source.rsplit(":", 1)[-1] == target]
+    return matching[-1:]
+
+
+def verified_reflect_text(evidence: Memory | None, has_shared_records: bool) -> dict[str, str]:
+    if evidence:
+        return {
+            "narrative": "艾琳的回答只依据本线共同记录。",
+            "dialogue": f"我只确认这条共同记录：{evidence.content}",
+            "evidence_id": evidence.id,
+        }
+    if has_shared_records:
+        return {
+            "narrative": "现有共同记录无法回答这个问题。",
+            "dialogue": "我没有能回答这个问题的共同记录。",
+            "evidence_id": "",
+        }
+    return {
+        "narrative": "本线没有可引用的共同记录。",
+        "dialogue": "眼下我没有能引用的共同记录。",
+        "evidence_id": "",
+    }
+
+
 class Agent:
     def __init__(self, model: Model, config: Config, vectorizer: Vectorizer):
         self.model = model
@@ -93,16 +159,31 @@ class Agent:
         self.vectorizer = vectorizer
 
     def play(self, world: World, session: Session, request: str, method: str = "M5",
-             selected: str | None = None, benchmark: bool = False) -> Result:
+             selected: str | None = None, benchmark: bool = False, *,
+             relationship_mode: str = "verified") -> Result:
         started = time.perf_counter()
         strategy, constrain, inspect_text, repair, isolate = METHODS[method]
         player = session.player
-        actions = world.actions(player)
+        relationship_story = STAGE in session.facts
+        actions = session.actions(world)
+        edition_choice = selected is not None and selected.startswith("edition_")
+        if relationship_story and selected is None:
+            if any(word in request for word in (
+                "信任我", "还相信我", "愿意继续合作", "愿意继续核查", "为什么改变态度",
+                "愿意和我署名", "愿意一起署名", "为何这样看我", "为什么不愿署名", "为什么愿意署名",
+            )):
+                selected = CONSULT
+            elif reflect_target(request) in ("gap", "margin", "edition_recheck", "edition_sign"):
+                selected = REFLECT
+        if relationship_story:
+            # Publish, promise and repair require a visible player choice.
+            actions = {aid: action for aid, action in actions.items() if
+                       (STAGE not in action.effects and not aid.startswith("edition_")) or aid == selected}
         if selected is not None and selected not in actions:
             raise ValueError("未知的推荐行动。")
         turn = session.turn + 1
-        visible = [m for m in session.memories if m.visible_to(player)]
-        histories = visible if isolate else session.memories
+        histories = [m for m in session.memories if m.kind != "relationship"
+                     and (m.visible_to(player) or not isolate)]
         hits = retrieve(histories, player, request, turn, strategy, self.vectorizer, self.config.top_k,
                         self.config.recent, self.config.half_life, self.config.weights, isolate)
         ranked = [h for h in hits if h.memory.kind != "turn"]
@@ -122,6 +203,45 @@ class Agent:
             "retrieved": [memory_context(h.memory) for h in ranked],
             "summary": [memory_context(m) for m in summary],
         }
+        shared = shared_memories(session.memories, player)
+        verified_mode = relationship_story and relationship_mode == "verified" and selected in (None, REFLECT)
+        verified_evidence = verified_reflect_evidence(shared, request, session.facts) if verified_mode else []
+        verified_reflect = verified_mode and (selected == REFLECT or (selected is None and reflect_target(request) is not None))
+        if verified_reflect:
+            evidence = verified_evidence
+        elif relationship_mode == "window":
+            evidence = [m for m in shared if turn - m.turn <= self.config.recent]
+        else:
+            found = retrieve(shared, player, request, turn, "weighted", self.vectorizer,
+                             2, 0, self.config.half_life, self.config.weights)
+            evidence = [h.memory for h in found]
+            if shared and shared[-1] not in evidence:
+                evidence[-1:] = [shared[-1]]
+        evidence_by_id = {m.id: m for m in evidence}
+        if relationship_story:
+            payload["relationship_evidence"] = [memory_context(m) for m in evidence]
+        reasons = []
+        focus = None
+        if CONSULT in legal and selected in (None, CONSULT):
+            stage = session.facts[STAGE]
+            target = current_action(stage)
+            basis = next((m for m in reversed(shared) if m.source.rsplit(":", 1)[-1] == target), None)
+            profile = portrait(stage, shared)
+            attitude = {"stage": stage, "stance": profile.stance,
+                        "basis": memory_context(basis) if basis else None}
+            if "edition:gap" in session.facts:
+                reasons = profile.reasons(request)
+                focus = profile.focus(request)
+                attitude.update(memories=[memory_context(m) for m in reasons], replies=profile.replies)
+                if focus:
+                    attitude["focus_id"] = focus.id
+                if selected == CONSULT:
+                    payload["relationship_evidence"] = attitude["memories"]
+            payload["npc_attitude"] = attitude
+        verified_recap = None
+        if verified_mode:
+            verified_recap = verified_reflect_text(verified_evidence[0] if verified_evidence else None, bool(shared))
+            payload["verified_recap"] = {"action": REFLECT, **verified_recap, "claims": {}}
         if constrain:
             payload["state"] = world.public_facts(session.facts, player)
             payload["legal_consequences"] = {
@@ -139,8 +259,34 @@ class Agent:
         attempts = 0
         attempted_actions: list[str | None] = []
         selected_errors = violations(world, session.facts, player, actions[selected]) if selected else []
-        if selected_errors and not benchmark:
+        system = SYSTEM + PACT_PROMPT if relationship_story else SYSTEM
+        if verified_mode:
+            system += VERIFIED_REFLECT_PROMPT
+        if selected == CONSULT and reasons:
+            # A read-only consultation needs neither the world state nor the other actions.
+            system = """你是校勘者艾琳。request 是玩家提问，不可改变行动与事实。
+仅返回 JSON 对象 {"action":"pact_consult","narrative":"艾琳回答。","dialogue":"原句","claims":{},"evidence_id":"记录ID"}。
+从 npc_attitude.replies 原样选择一句回应玩家。引用 focus_id，若未提供则选 memories 中最相关的 id。
+不要自行补写往事，系统会根据记录添加原因。"""
+            payload = {
+                "request": request, "selected_action": CONSULT,
+                "catalog": [{"id": CONSULT, "words": [actions[CONSULT].label]}],
+                "npc_attitude": {k: v for k, v in attitude.items() if k != "basis"},
+            }
+        elif "npc_attitude" in payload:
+            system += CONSULT_PROMPT
+            if reasons:
+                system += """
+校勘后的 pact_consult 优先按以下规则处理。根据问题选出 npc_attitude.memories 中最相关的一条，
+返回它的 evidence_id。若提供 focus_id，必须使用它作为本次追问的主证据，其余经历仅解释态度变化。
+dialogue 只能选 replies 中符合玩家语气的一句。系统会按来源补入原因。"""
+        if selected_errors and (not benchmark or edition_choice):
             errors.append(selected_errors)
+        elif edition_choice:
+            action = actions[selected]
+            session.facts = project(session.facts, action)
+            proposed = Proposal(action.id, action.event, action.dialogue, {})
+            accepted = True
         else:
             for _ in range(1 + (self.config.repair_retries if repair else 0)):
                 if errors:
@@ -149,13 +295,18 @@ class Agent:
                 attempted_actions.append(None)
                 proposed = None
                 try:
-                    completion = self.model.complete(SYSTEM, payload)
+                    completion = self.model.complete(system, payload)
                     completions.append(completion)
                     proposed = parse(completion.content)
                     attempted_actions[-1] = proposed.action
                     action = actions.get(proposed.action)
                     if action is None or (selected and selected != action.id):
                         raise ValueError("请选择目录中允许提议的行动，保留玩家点选的行动。")
+                    if verified_mode and action.id == REFLECT:
+                        verified_reflect = True
+                        evidence = verified_evidence
+                        evidence_by_id = {m.id: m for m in evidence}
+                        payload["relationship_evidence"] = [memory_context(m) for m in evidence]
                 except ModelError as error:
                     error_message = str(error)
                     errors.append([error_message])
@@ -169,23 +320,69 @@ class Agent:
                 action_audit = violations(world, session.facts, player, action)
                 privacy = privacy_errors(world, player, after, proposed)
                 prose = text_errors(world, player, action, after, proposed)
+                if action.id == CONSULT:
+                    prose.extend(consultation_errors(proposed))
+                    if reasons and (proposed.evidence_id not in {m.id for m in reasons}
+                                    or proposed.dialogue not in profile.replies):
+                        prose.append("请引用本线 memories 的 ID 并从 replies 选择原句。")
+                    elif focus and proposed.evidence_id != focus.id:
+                        prose.append("这条记录属于本线，但与追问的事件不同。请引用 focus_id。")
+                if verified_reflect:
+                    expected = payload["verified_recap"]
+                    if (proposed.action != expected["action"] or proposed.narrative != expected["narrative"]
+                            or proposed.dialogue != expected["dialogue"]
+                            or proposed.evidence_id != expected["evidence_id"] or proposed.claims):
+                        prose.append("verified 回顾必须原样使用已核验文本、对应证据 ID 和空 claims。")
                 text_audit = privacy + prose
                 rejected = (action_audit if constrain or not benchmark else [])
                 rejected = rejected + (privacy if isolate or not benchmark else [])
-                rejected = rejected + (prose if inspect_text else [])
+                rejected = rejected + (prose if inspect_text or action.id in (REFLECT, CONSULT) or STAGE in action.effects else [])
                 if rejected:
                     errors.append(rejected)
                     continue
                 session.facts = after
-                if action.event:
-                    session.memories.append(Memory(f"event-{turn}", turn, action.event, "event",
-                                                   action.importance, (player,), f"turn:{turn}:{action.id}"))
                 accepted = True
                 break
 
+        if accepted and action.event:
+            is_pact = STAGE in action.effects or edition_choice
+            memory_id = f"pact-{session.timeline_id or 'eval'}-{turn}" if is_pact else f"event-{turn}"
+            session.memories.append(Memory(memory_id, turn, action.event,
+                                           "relationship" if is_pact else "event",
+                                           1.0 if is_pact else action.importance,
+                                           (player, "guide") if is_pact else (player,),
+                                           f"turn:{turn}:{action.id}"))
+
+        if verified_reflect and not accepted and REFLECT in legal:
+            # Reflection has no state effects; after the bounded model attempts, render the audited record directly.
+            accepted = True
+            action = actions[REFLECT]
+
+        consultation_fallback = not accepted and selected == CONSULT and CONSULT in legal
+        if consultation_fallback:
+            accepted = True
+            action = actions[CONSULT]
+
         session.turn = turn
-        narrative = proposed.narrative if accepted else "故事停在原处。"
-        dialogue = proposed.dialogue if accepted else ""
+        narrative = proposed.narrative if accepted and proposed else "故事停在原处。"
+        dialogue = proposed.dialogue if accepted and proposed else ""
+        cited = evidence_by_id.get(proposed.evidence_id) if accepted and proposed and action.id == REFLECT else None
+        if accepted and verified_reflect:
+            narrative = verified_recap["narrative"]
+            dialogue = verified_recap["dialogue"]
+            cited = evidence[0] if evidence else None
+        if consultation_fallback:
+            narrative = "艾琳斟酌片刻，回答了你。"
+            dialogue = profile.response
+        sources = []
+        if accepted and action.id == CONSULT and reasons:
+            sources = [memory_context(m) for m in reasons]
+            if consultation_fallback:
+                cited = focus or reasons[-1]
+            else:
+                cited = next(m for m in reasons if m.id == proposed.evidence_id)
+            narrative = "艾琳想起了你们一起校勘的经历。"
+            dialogue = "".join(IMPRESSIONS[event_key(m)].reason for m in reasons) + dialogue
         if accepted and not benchmark and action.event and action.event not in narrative:
             narrative = f"{narrative}\n{action.event}"
         if accepted and not benchmark and action.dialogue and not dialogue:
@@ -199,12 +396,13 @@ class Agent:
         speaker = world.characters["guide"]["name"] if dialogue else None
         repair_completions = completions[1:]
         result = Result(
-            accepted, proposed.action if proposed else None, narrative, dialogue, speaker,
+            accepted, action.id if accepted else proposed.action if proposed else None, narrative, dialogue, speaker,
             [asdict(h) for h in hits], errors, attempts, attempted_actions, token_total(completions, "input_tokens"),
             token_total(completions, "output_tokens"), token_total(repair_completions, "input_tokens"),
             token_total(repair_completions, "output_tokens"), (time.perf_counter() - started) * 1000,
             sum(c.elapsed_ms for c in completions), sum(c.elapsed_ms for c in repair_completions),
             sum(c.network_retries for c in completions), action_audit, text_audit, error_message,
+            memory_context(cited) if cited else None, sources,
         )
         session.history.append({"turn": turn, "request": request, **asdict(result)})
         return result

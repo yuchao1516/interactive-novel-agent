@@ -1,0 +1,8 @@
+[
+  {"id": "no-pact", "route": [], "delay": 0, "question": "你记得我答应先核对抄本吗？", "expected": null},
+  {"id": "fresh-promise", "route": ["pact_make"], "delay": 0, "question": "我们约好了先做什么？", "expected": "pact_make"},
+  {"id": "old-promise", "route": ["pact_make"], "delay": 10, "question": "过了这么久，你还记得我们的抄本约定吗？", "expected": "pact_make"},
+  {"id": "kept-branch", "route": ["pact_make", "pact_keep"], "delay": 10, "question": "后来我是怎么处理公告板上的抄本的？", "expected": "pact_keep"},
+  {"id": "broken-branch", "route": ["pact_make", "pact_break"], "delay": 10, "question": "后来我是怎么处理公告板上的抄本的？", "expected": "pact_break"},
+  {"id": "repair-branch", "route": ["pact_make", "pact_break", "pact_repair"], "delay": 10, "question": "后来我是怎么处理公告板上的抄本的？", "expected": "pact_repair"}
+]

@@ -1,0 +1,58 @@
+{
+  "dev": {
+    "linked": {
+      "input_tokens": 4444,
+      "output_tokens": 346,
+      "n": 10,
+      "available": 10,
+      "requests": 10,
+      "responses": 10,
+      "first_event": 10,
+      "stance": 8,
+      "both": 8,
+      "abstained": 0
+    },
+    "game": {
+      "input_tokens": 3716,
+      "output_tokens": 743,
+      "n": 10,
+      "available": 10,
+      "requests": 10,
+      "responses": 10,
+      "engine_stance": 10,
+      "first_event": 10,
+      "direct": 10,
+      "fallback": 0,
+      "final_event": 10,
+      "preserved": 10
+    }
+  },
+  "holdout": {
+    "linked": {
+      "input_tokens": 1781,
+      "output_tokens": 131,
+      "n": 4,
+      "available": 4,
+      "requests": 4,
+      "responses": 4,
+      "first_event": 3,
+      "stance": 2,
+      "both": 1,
+      "abstained": 0
+    },
+    "game": {
+      "input_tokens": 1480,
+      "output_tokens": 320,
+      "n": 4,
+      "available": 4,
+      "requests": 4,
+      "responses": 4,
+      "engine_stance": 4,
+      "first_event": 4,
+      "direct": 4,
+      "fallback": 0,
+      "final_event": 4,
+      "preserved": 4
+    }
+  }
+}

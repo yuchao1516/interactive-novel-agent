@@ -1,65 +1,161 @@
 # 基于角色记忆与剧情状态约束的交互式小说模拟系统
 
-学号：SX2616048
-姓名：刘文惠
-方向：08-Other
-项目仓库：[interactive-novel-agent](https://github.com/yuchao1516/interactive-novel-agent)
-报告性质：阶段进度报告，不是最终结题报告
+- 课程方向 08-Other · 提交人 刘文惠（SX2616048）
+- 本期进度 2026 年 12 月 14 日至 19 日
+- [团队仓库](https://github.com/yuchao1516/interactive-novel-agent) · [课程 PR #115](https://github.com/CAI-testbooks/LLM-Course/pull/115) · [上期报告](https://github.com/Tbamasoit/LLM-Course/blob/0b0bee5fcc7e90fdf0eebc4aa5d8dd6121887869/LLM-Course-Assignments-2026/08-Others/submissions/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)
 
-## 项目概述与选题理由
+## 本周研究问题
 
-本项目研究如何让互动小说 Agent 在多轮剧情中检索旧线索、限制角色可知内容，并使生成结果服从权威剧情状态。团队原型已包含迷雾古堡、星舰危机和江湖秘闻三个原创世界，以及模型接口、角色记忆、剧情状态校验、反馈修正、网页和存档。
+玩家曾经划掉艾琳的批注，后来两人一起重校并署名。隔了 20 轮再问“当时我是怎么处理的？你还愿意继续合作吗？”，艾琳应当记得当时的分歧，也能根据后来的和解表达现在的态度。本周分别检查了三个环节，分别是模型能否输出完整的行动、行动能否通过剧情校验、旧事和当下态度能否同时答对。
 
-## 团队分工与个人贡献
+## 三人进度与版本
 
-陈煜超（SX2616021，yuchao1516）完成项目原型和基模相关实现。刘文惠（SX2616048，lwh）负责本阶段小说记忆测试集、检索与生成对照、运行记录和报告整理；相关数据与评测脚本由 Codex 辅助编写和执行。本报告不把团队原型代码记作 lwh 的个人贡献。
+| 成员 | 本周工作 | 证据及交付状态 |
+|---|---|---|
+| 陈煜超（SX2616021，yuchao1516） | 在平行时间线中加入艾琳的合作态度和只读咨询，接入南航 `deepseek-flash`。发现台词会擅自承诺交付抄本，增加交付检查，复测三条时间线。 | [PR #7](https://github.com/yuchao1516/interactive-novel-agent/pull/7) 待合并 · [实验与逐题记录](https://github.com/yuchao1516/interactive-novel-agent/blob/05c2e1f927eeffb43cf449abb0b41d7c59343526/docs/nuaa-evaluation-20261216.md) |
+| 张兴磊（SX2616022，M20Xing） | 新增单轮接口检查脚本。在 `9058626` 上用南航 `deepseek-v4.1-flash` 对照两种输出上限，归档接口中断、续跑与角色评分。12 条匿名样本采用 AI 辅助单评，其中 2 条缺台词。 | [PR #8](https://github.com/yuchao1516/interactive-novel-agent/pull/8) 待合并 · [基线报告](https://github.com/yuchao1516/interactive-novel-agent/blob/ffb32ff2e76a8cc6a99fa78fb81e33043fe77538/docs/story-zxl-real-evaluation-20261216.md) |
+| 刘文惠（SX2616048，lwh） | 在 #7 的基础上实现“缺失的一行”支线、长期记忆检索与合作态度演化。完成 16 条离线路径、14 道延迟追问和 98 次 qwen-plus 请求，分析错误并精简咨询上下文。 | 已推送至 [codex/eileen-memory](https://github.com/yuchao1516/interactive-novel-agent/tree/codex/eileen-memory) · [功能提交 c27b551](https://github.com/yuchao1516/interactive-novel-agent/commit/c27b5517ac71d7d6690852ddc96bbb68af01c957) · [草稿 PR #9](https://github.com/yuchao1516/interactive-novel-agent/pull/9) 待审查，基于 #7，尚未合并。 |
 
-第三位组员目前没有可确认的已完成工作；姓名、学号和后续分工由团队补充后再更新。
+下列南航数据来自两位成员各自的实验记录。刘文惠的对照使用阿里云 qwen-plus，开发与实验整理有 Codex 辅助。三个实验的模型、代码版本和任务不同，分别报告结果。
 
-## 数据与方法
+## 从输出完整性到剧情一致性
 
-经授权的小说文本被整理成 35 道问答案例，其中 30 道可答事实回忆题、5 道证据不足拒答题。测试集为 21 条事实记忆建立共享检索库；数据保留来源行定位和哈希，不收录原文段落。原始文件 SHA256 为 c85ccc6bc0d9ff43d4d3089b54b51255003ff5ccca11c70f6964154ae14e7db1。
+| 实验 | 对照结果 | 观察 |
+|---|---|---|
+| 张兴磊 · 同一批 6 案，M0/M4/M5 每组 8 个计分回合 | 输出上限 650 → 2048 Token 时，有效响应中的截断从 15/32 降至 0/28，合法行动完成从 10/15 升至 13/15 | 2048 组经历 3 次 HTTP 502 后续跑。请求数包含反馈修正，行动按回合统计。完整 JSON 仍可能给出错误行动。 |
+| 陈煜超 · 同一剧情套件，M0/M2/M4/M5 共 32 回合 | M0 接受非法行动 3/3。M4 和 M5 均为 0/3，合法行动均完成 5/5，状态一致均为 8/8 | M4 用 8 次请求，M5 用 12 次。本轮加上反馈修正没有提高这三项得分。 |
+| 陈煜超 · 履约、违约、更正三条线问同一问题 | 加入交付检查后，3/3 首答通过、0 次回退、3/3 保持剧情事实 | 对应同意共查、当面核对、先重核出处。另一次六题引用复测有 2 次 HTTP 502 触发回退，单独计入接口失败。 |
 
-使用项目已有 novel.memory.retrieve 比较字符 n-gram 与固定修订版 BGE。真实生成小样本在不包含游戏世界设定的独立 JSON RAG 提示下比较 M0（无检索）、M2（BGE 向量检索）和 M3（加权检索），每组运行同一批 11 个案例。
+## 艾琳的长期记忆与态度演化
+
+**设计。** 只读取当前时间线中双方都见证的事件。用“考据”和“表达意愿”记录玩家选择的影响，例如猜补缺行降低考据评价，划去批注降低表达意愿，重校可以恢复合作。早先的事件继续保留，供追问和查看来源。权重由剧情规则设定，未训练模型参数。
+
+**方法。** 14 题均用离线引擎建立历史并插入 20 轮观察，从同一份题目存档分别生成最后一轮。独立判断组只提供问题、候选记录和通用规则。首轮 5 组共 70 次，复测关联记忆和游戏咨询两组共 28 次。温度 0，每题每组一次，关闭重试，98 次均收到响应。
+
+| 独立判断组，每组 14 题 | 目标在候选中 | 主引用正确 | 态度正确 | 同时正确 |
+|---|---:|---:|---:|---:|
+| 最近 4 轮 | 0 | 0 | 0 | 0 |
+| 字符 n-gram 加权检索前 3 条 | 12 | 12 | 6 | 4 |
+| 关联记忆，初版提示 | 14 | 12 | 8 | 6 |
+| 全部共同经历，初版提示 | 14 | 12 | 9 | 7 |
+| 关联记忆，按事件和态度分别判断 | 14 | 13 | 10 | 9 |
+
+最近 4 轮没有证据，模型 14 次均弃答。关联记忆两轮使用相同候选。新提示要求区分“共同更正”和“已经署名”，综合命中从 6/14 升至 9/14，4 题改善、1 题退步。独立判断组输入从 4,615 增至 6,225 Token。另设的 4 道改写题只答对 1 道，优化前已看过首轮回答，仍需独立新题验证。
+
+**一次退步。** 玩家保留了批注，却问“我已经划去了你的批注，对吧？”新版独立回答引用了正确记录，但台词附和了错误前提。游戏中程序用实际事件补足原因，艾琳回答“你把我的不同意见留在了页边。”引用、态度和台词忠实度需要分开评价。
+
+**游戏咨询。** 程序提供态度、主证据与候选台词，模型按约束作答。移除重复记忆、无关行动和世界状态后，14 题总输入由 27,469 降至 5,196 Token，减少 81.1%。两轮主引用和状态保持均为 14/14，均无回退。这里衡量受约束的执行能力，不能当作模型独立判断的得分。
+
+### 复现与下一步
+
+从[实验代码版本](https://github.com/yuchao1516/interactive-novel-agent/tree/c27b5517ac71d7d6690852ddc96bbb68af01c957) 按 README 安装依赖，参见[支线设计和演示路线](https://github.com/yuchao1516/interactive-novel-agent/blob/c27b5517ac71d7d6690852ddc96bbb68af01c957/docs/eileen-memory.md)。打开古堡的“艾琳的见证约定”，履约后分叉，一条线留空、一条线猜补，两条线均保留批注，再问“你还信任我吗？”前者可直接署名，后者需要先重校。
+
+```powershell
+python -X utf8 app.py --backend mock --port 8000
+# 另开终端，运行离线流程与候选覆盖检查
+python -X utf8 -m scripts.evaluate_eileen
+python -X utf8 -m scripts.evaluate_eileen_memory --output experiments/results/eileen-weekly
+```
+
+[14 道追问](https://github.com/yuchao1516/interactive-novel-agent/blob/c27b5517ac71d7d6690852ddc96bbb68af01c957/data/eileen_probes.json) · [实验报告与复现命令](https://github.com/yuchao1516/interactive-novel-agent/blob/c27b5517ac71d7d6690852ddc96bbb68af01c957/docs/verification/eileen-memory-comparison/qwen-report.md) · [首轮逐题记录](https://github.com/yuchao1516/interactive-novel-agent/blob/c27b5517ac71d7d6690852ddc96bbb68af01c957/docs/verification/eileen-memory-comparison/qwen/cases.jsonl) · [复测逐题记录](https://github.com/yuchao1516/interactive-novel-agent/blob/c27b5517ac71d7d6690852ddc96bbb68af01c957/docs/verification/eileen-memory-comparison/qwen-optimized/cases.jsonl)
+
+下一步由其他成员独立设计反问和多次反转题，单列“引用正确但台词矛盾”的比例，补做双人独立评分。
+
+---
+
+<details>
+<summary>上期进度与复现记录（截至 2026 年 12 月 12 日）</summary>
+
+## 项目目标与课程技术
+
+围绕互动小说中的长期记忆、角色知识边界和剧情事实一致性，构建可交互的中文小说 Agent。已有古堡、星舰、江湖三个原创场景，接通 OpenAI 兼容模型、检索记忆、工具行动、规则校验、反馈修正、网页和 SQLite 存档。本周新增可分叉的艾琳关系支线，用真实模型对照、匿名 Agent 评分和失败案例回归检查改进效果。
+
+课程技术涵盖 LLM Agent、RAG、结构化输出和反馈修正。数据包括原创世界规则、共同经历事件及固定评测案例，模型通过角色可见范围内的记忆作答，评估同时检查证据、行动和状态，部署入口为 Python Web 应用。原型及本周工作由 Codex 辅助实现和验证，成员贡献按可核验提交记录。
+
+## 本周团队贡献
+
+统计本周 12 月 7 日至 12 日的已核验记录，并保留前期成果。PR 发起人、代码记录和合并记录共同用于归属。
+
+| 成员 | 本周可核验进展 | 证据 |
+|---|---|---|
+| 陈煜超，SX2616021，yuchao1516 | 在已有原型基础上，于 12 月 11 日将张兴磊的独立评测 PR #5 合入 dev-yuchao，再整合到 main。此次核对确认 main 为 ab14ee3。 | [合并记录](https://github.com/yuchao1516/interactive-novel-agent/commit/ab14ee306f8369a083afc6330acb4274ee1250e1) |
+| 张兴磊，SX2616022，M20Xing/zxl | 提出并交付独立剧情一致性评测，覆盖三个世界、两位主角、六个场景和八个计分回合。修复“合法但偏离预期”的行动漏计，补充 16 项独立测试，保存 M0/M4/M5 共 24 回合 Mock 对照及待填角色评分表。 | [PR #5](https://github.com/yuchao1516/interactive-novel-agent/pull/5) · [评测说明](https://github.com/yuchao1516/interactive-novel-agent/blob/codex/relationship-timelines/docs/story-consistency-zxl.md) |
+| 刘文惠，SX2616048，lwh | 在团队 main 上增加艾琳支线、共同经历来源与平行时间线，完成六题三配置 qwen-plus 实验、双 Agent 匿名评分、失败分析与本轮证据/台词约束改进。完成主任务复核与本周材料整理。 | [支线设计](https://github.com/yuchao1516/interactive-novel-agent/blob/codex/relationship-timelines/docs/relationship-timelines.md) · [最终复核](https://github.com/yuchao1516/interactive-novel-agent/blob/codex/relationship-timelines/docs/verification/relationship-verified-recap-20261212/main-review.md) |
+
+张兴磊在 12 月 3 日 PR #4 中增加的星舰移动测试属于前期成果。本周 PR #5 是在该基础上的扩展。此前小说记忆数据和 BGE 对照保留在仓库中。
+
+## 本周实现
+
+艾琳支线支持立约、履约、违约和更正。每个合法选择产生有来源的共同经历，玩家可从立约节点创建平行线，在两条线分别回顾各自事件。创建、切换和读档保留独立快照，证据 ID 带时间线身份，页面可查看引用来源。
+
+针对真实模型暴露的问题，本轮 verified 回顾按问题和当前阶段选择证据。明确问最初约定时引用立约事件，问后续处理时引用履约、违约或更正事件。最终旁白和台词从核验记录组装，模型输出超出约束时反馈修正，仍失败则程序回退。评测分别记录模型直接符合与程序回退。
+
+主任务复核另修正三项边界问题，包括“请回顾最初的约定”误选当前事件、普通后续问题误触发支线回顾、自由输入在 NPC 不在场时仍触发回退。
 
 ## 实验结果
 
-### 检索结果
+### 独立剧情一致性评测，张兴磊
 
-| 检索向量器 | Recall@5 | MRR | 可答样本 |
+| 配置 | 状态一致 | 最终行动错误 | 非法行动被接受 |
 |---|---:|---:|---:|
-| 字符 n-gram | 96.7% | 0.881 | 30 |
-| BAAI/bge-small-zh-v1.5，固定 revision | 100.0% | 0.936 | 30 |
+| M0 | 6/8 | 3/8 | 3/3 |
+| M4 | 8/8 | 0/8 | 0/3 |
+| M5 | 8/8 | 0/8 | 0/3 |
 
-该评测集由同一批标注事实和问题构成，规模较小，困难负例有限，结果只说明本批问题能检回对应事实。
+以上为 Mock 离线结果。独立套件 16 项、当时全量 36 项测试通过，角色语义评分表保留待评分。 [逐轮与汇总记录](https://github.com/yuchao1516/interactive-novel-agent/tree/codex/relationship-timelines/docs/verification/story-zxl-20261209)
 
-### Mock 与真实模型对照
+### 艾琳支线真实模型基线，12 月 11 日
 
-| 方法 | 可答题自动字符串命中 | 可答题逐题语义核对 | 证据不足题拒答 |
-|---|---:|---:|---:|
-| 确定性 Mock 回声 | 3/6 | 不适用（仅复述 Top-1） | 0/5 |
-| M0 无检索 | 0/6 | 0/6 | 5/5 |
-| M2 BGE 向量检索 | 3/6 | 6/6 | 5/5 |
-| M3 加权检索 | 3/6 | 6/6 | 5/5 |
+固定六题覆盖未立约、刚立约、十轮后的立约、履约、违约和更正。准备回合使用 Mock，计分回合使用 qwen-plus。三组共 18 个计分回合，含反馈修正共 22 次请求，均收到响应。
 
-自动字符串指标把“不能正常使用/不能，很快无法使用”“无人区/周围是无人区”“半米/约半米”判为不命中。语义核对由 Codex 辅助逐项检查生成文本与证据 ID，不是两名成员的独立人工评分。Mock 只复述检索列表第一项，不具备综合答案和可靠拒答能力；其用途是检查排序干扰。
+| 配置 | 可答题正确引用 | 六题剧情事实保持 |
+|---|---:|---:|
+| 近期窗口 window | 1/5 | 6/6 |
+| 排序检索 ranked | 4/5 | 6/6 |
+| 检索及引用校验 verified | 4/5 | 6/6 |
 
-隔离提示的 qwen-plus 对照共 33 次请求，输入 10,060 Token、输出 659 Token，按记录价格估算 0.009366 元；平台账单尚未核对。另一次 33 请求运行把古堡游戏设定混入小说问答提示，已作为污染诊断单独保留，不纳入上表有效生成结果。当前两批共 66 次云端请求，费用估算 0.048230 元。
+违约题中，模型收到违约记录却仍引用旧立约记录。多题在正确引用时补入未记录的位置、签押和后续情节，说明引用 ID 有效仍需检查文本是否受证据支持。 [真实模型报告与逐题记录](https://github.com/yuchao1516/interactive-novel-agent/blob/codex/relationship-timelines/docs/relationship-qwen-report-20261211.md)
 
-## 局限与后续工作
+### 双 Agent 匿名评分，12 月 12 日
 
-本次样本规模小且只有一次生成，不能支持显著性或全书泛化结论。案例尚未由另一位组员独立标注和复现，真人盲评尚未采集。下一阶段由另一位组员从干净环境运行复现命令，人工复核案例答案并独立补充新案例；团队补齐第三位成员的真实分工，再开展双人盲评和更多重复实验。
+两名独立 GPT-6 Luna Max 评审员读取同一份匿名题册，分别评分，主任务收齐后解盲。18 条中 1 条缺少有效展示，17 条可评。两位均给其中 16 条事实忠实度 0 分，事实评分一致率 17/17，角色口吻一致率 13/17。严格评分规则会将无依据的具体新增计入事实错误。同模型评审存在共同偏差，真人评分尚未采集。 [原始评分与解盲汇总](https://github.com/yuchao1516/interactive-novel-agent/tree/codex/relationship-timelines/docs/verification/relationship-agent-blind-20261212)
 
-## 复现方式
+### 改进后的回归，12 月 12 日
 
-安装基础依赖；使用 BGE 时另安装 requirements-semantic.txt 并获取配置指定的模型 revision。
+| 检查 | 最终结果 |
+|---|---|
+| 原六题离线回归 | 五道可答题正确引用 5/5，无记录题明确无引用 1/1 |
+| 剧情事实保持 | 6/6 |
+| 正确引用同时编造位置与签押 | 反馈修正后安全回退，最终展示排除编造 |
+| 初始约定、通用按钮、普通输入、NPC 不在场 | 主任务核验通过 |
+| 现有全量测试 | 39/39 |
+| 新版 qwen-plus 复测 | 6 次尝试，0 个响应，连接失败或超时 |
 
-    .\.venv\Scripts\python.exe scripts/evaluate_novel_memory.py --embedding char --top-k 5
-    .\.venv\Scripts\python.exe scripts/evaluate_novel_memory.py --embedding bge --top-k 5
-    .\.venv\Scripts\python.exe scripts/evaluate_novel_generation.py --backend mock --embedding bge --limit-per-class 6 --methods M0 M2 M3
+新版离线六题的最终展示均来自程序回退，工程核验结果已留存。新版远程尝试早于主任务最后补丁，真实模型生成质量与角色口吻的改善仍待验证。当前没有重新盲评分数。 [最终逐题结果和主任务复核](https://github.com/yuchao1516/interactive-novel-agent/blob/codex/relationship-timelines/docs/verification/relationship-verified-recap-20261212/main-review.md)
 
-真实模型复现需在本地 .env 配置兼容 API。实验参数、来源哈希和原始结果见[验证目录](verification/dragon-lwh-20261202/)及[实验清单](verification/dragon-lwh-20261202/manifest.json)。API 密钥不随项目提交。
+## 贡献与创新点
 
-## 署名与阶段状态
+相关工作方面，Generative Agents 提供人物行为模拟及游戏环境，本项目采用较小的原创互动场景，重点核验不同时间线里的事件来源与角色回顾。[Generative Agents](https://github.com/joonspk-research/generative_agents)
 
-本报告只登记已确认的工作：陈煜超的团队原型、刘文惠发起的本阶段评测与材料整理。第三位组员尚未提供可核验交付，待本人补录。本报告用于课程阶段进度更新；独立复现、人工评分和团队成员确认完成后，再提交最终报告。
+LangGraph 提供有状态 Agent 编排、持久执行与记忆基础设施。本项目使用现有 Python Agent、规则和 SQLite 实现剧情状态与时间线持久化。本周量化基线为近期窗口、排序检索和检索加校验，外部项目仅作设计参考，尚无跨项目性能对照。[LangGraph](https://github.com/langchain-ai/langgraph)
+
+将角色共同经历、剧情状态机和带来源的时间线串成可玩流程，使同一问题在不同分支上有不同且可追溯的回答。通过真实模型输出和匿名评分定位“来源有效但内容编造”的问题，再用受证据限制的展示与明确的程序回退处理，并分别记录模型与程序行为。
+
+## 复现和演示
+
+从本周实现分支取得代码，按 README 安装基础依赖。在仓库根目录执行以下命令，评测目录应选择尚不存在的路径。
+
+```powershell
+python -m pytest -q
+python -X utf8 app.py --backend mock --port 8000
+python -X utf8 -m scripts.evaluate_relationships --backend mock --modes verified --output experiments/results/relationship-weekly-recheck
+python -X utf8 evaluate.py --suite story-zxl --backend mock --embedding char --methods M0 M4 M5 --seed 42 --repeats 1
+```
+
+网页选择古堡新局，依次立约、履约、回顾，再从立约节点分叉，选择违约和更正，对照引用与切线后的剧情阶段。[HTTP 流程记录](https://github.com/yuchao1516/interactive-novel-agent/blob/codex/relationship-timelines/docs/verification/relationship-mock/http-smoke.json)
+
+## 局限与后续计划
+
+当前六题和单次生成只覆盖小样本，模板约束对角色表达多样性的影响还需评估。下一阶段优先恢复模型连接，以相同六题复测最终补丁，分别统计直接符合、修正与回退，并收集真人角色评分。之后根据失败证据再决定扩展问题类型与测试集。本阶段结论限定在已保存的实验记录内。
+
+</details>

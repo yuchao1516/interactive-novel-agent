@@ -1,0 +1,9 @@
+{
+  "backend": "mock",
+  "server": "waitress",
+  "database": "temporary SQLite database",
+  "http": "passed",
+  "original": "turn:2:pact_keep",
+  "alternate": "turn:2:pact_break",
+  "switch": "passed"
+}

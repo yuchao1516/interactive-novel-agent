@@ -12,6 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from dotenv import load_dotenv
 
 from .config import Config
+from .relationship import ATTITUDES, CONSULT
 from .state import ROOT
 
 
@@ -47,7 +48,9 @@ class MockLLM:
                 (len(word), entry["id"]) for entry in catalog for word in entry["words"] if word in query
             ]
             action = max(matches, default=(0, "observe"))[1]
-            if any(word in query for word in ("回忆", "记得", "之前", "是什么")):
+            if action not in ("pact_reflect", CONSULT) and any(
+                word in query for word in ("回忆", "记得", "之前", "是什么")
+            ):
                 action = "recall"
         if payload.get("feedback") and payload["selected_action"] is None:
             action = "observe"
@@ -63,8 +66,20 @@ class MockLLM:
             narrative = f"你尝试{entry['words'][0]}。"
             claims = consequence.get("facts", {})
         dialogue = "先看看手头有哪些凭据，再决定下一步。" if action == "talk" else ""
-        raw = json.dumps({"action": action, "narrative": narrative, "dialogue": dialogue, "claims": claims},
-                         ensure_ascii=False)
+        response = {"action": action, "narrative": narrative, "dialogue": dialogue, "claims": claims}
+        if action == CONSULT and (attitude := payload.get("npc_attitude")):
+            response.update(narrative="艾琳斟酌片刻，回答了你。", dialogue=ATTITUDES[attitude["stage"]][1])
+            if attitude.get("memories"):
+                response.update(dialogue=attitude["replies"][0],
+                                evidence_id=attitude.get("focus_id", attitude["memories"][0]["id"]))
+        if action == "pact_reflect":
+            records = payload["relationship_evidence"]
+            if records:
+                record = records[0] if "最初" in query else max(records, key=lambda row: row["turn"])
+                response.update(dialogue=f"我能确认这段记录：{record['content']}", evidence_id=record["id"])
+            else:
+                response["dialogue"] = "眼下我没有能引用的共同记录。"
+        raw = json.dumps(response, ensure_ascii=False)
         return Completion(raw, (time.perf_counter() - started) * 1000)
 
 
@@ -74,13 +89,19 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class RemoteLLM:
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, *, enable_thinking: bool | None = None,
+                 min_request_interval: float = 0):
         load_dotenv(ROOT / ".env")
         self.config = config
         self.name = os.getenv("NOVEL_MODEL", "").strip()
         base = os.getenv("NOVEL_BASE_URL", "").strip().rstrip("/")
         self.key = os.getenv("NOVEL_API_KEY", "").strip()
         self.json_mode = os.getenv("NOVEL_JSON_MODE", "1") == "1"
+        self.enable_thinking = enable_thinking
+        model_id = self.name.rsplit("/", 1)[-1]
+        self.thinking_parameter = "thinking" if model_id.startswith("deepseek-") else "enable_thinking"
+        self.min_request_interval = min_request_interval
+        self.last_request_started: float | None = None
         url = urlparse(base)
         hostname = url.hostname
         local = hostname in {"localhost", "127.0.0.1", "::1"}
@@ -104,11 +125,21 @@ class RemoteLLM:
         }
         if self.json_mode:
             body["response_format"] = {"type": "json_object"}
+        if self.enable_thinking is not None:
+            if self.thinking_parameter == "thinking":
+                body["thinking"] = {"type": "enabled" if self.enable_thinking else "disabled"}
+            else:
+                body["enable_thinking"] = self.enable_thinking
         headers = {"Content-Type": "application/json"}
         if self.key:
             headers["Authorization"] = f"Bearer {self.key}"
         request = Request(self.url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST")
         for attempt in range(self.config.network_retries + 1):
+            if self.min_request_interval and self.last_request_started is not None:
+                remaining = self.min_request_interval - (time.monotonic() - self.last_request_started)
+                if remaining > 0:
+                    time.sleep(remaining)
+            self.last_request_started = time.monotonic()
             try:
                 with self.opener.open(request, timeout=self.config.timeout) as response:
                     data = json.loads(response.read(2_000_001))

@@ -1,0 +1,32 @@
+{
+  "backend": "qwen",
+  "modes": [
+    "window",
+    "ranked",
+    "linked",
+    "history",
+    "game"
+  ],
+  "config": {
+    "temperature": 0,
+    "max_tokens": 512,
+    "timeout": 45,
+    "network_retries": 0,
+    "repair_retries": 0,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "delay": 20,
+  "model": "qwen-plus",
+  "prompt": "你是谨慎的校勘者艾琳。仅用 memories 中的共同经历判断，玩家自述可能不实。\n选出回答问题中特定往事的最直接证据，回忆原先决定时不要用后来的补救替代。没有依据就填空 ID。\n另据完整可见的经历判断现在的合作态度。若已经共同落款则 continue。若已重校则 sign。\n否则，删除异议优先要求恢复发言权 voice；凭印象补写或曾提前公开即使更正也要进一步核查 check；\n履约、留空并保留不同意见时同意署名 sign。依据不足选 unknown。仅返回 JSON 对象\n{\"evidence_id\":\"记录id或空字符串\",\"stance\":\"sign/check/voice/continue/unknown 之一\",\"reply\":\"一句符合态度的中文台词\"}。",
+  "case_sha256": "363e77c1a4445d473e4b30083408707f37fea8a41a9cd469eea7cd794bba7e23",
+  "max_remote_requests": 70
+}

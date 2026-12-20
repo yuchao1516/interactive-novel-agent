@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "six_cases": true,
+    "five_answerable_sources": true,
+    "no_evidence_has_no_citation": true,
+    "no_evidence_is_explicit": true,
+    "all_facts_preserved": true,
+    "final_text_matches_verified_template": true,
+    "within_twelve_remote_request_cap": true
+  },
+  "passed": true,
+  "offline_checks": null,
+  "fallback_policy": "verified 回顾最多反馈修正一次；仍不符合模板或模型不可用时，由程序展示选中的本线事件，或明确说明没有可回答的共同记录。",
+  "totals": {
+    "model_requests": 6,
+    "model_responses": 0,
+    "direct_compliance_assessed_cases": 0,
+    "correction_attempts": 0,
+    "model_directly_compliant": 0,
+    "program_fallbacks": 6,
+    "fallback_types": {
+      "model_unavailable": 6
+    },
+    "model_errors": 6
+  }
+}
