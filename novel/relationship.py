@@ -4,6 +4,7 @@ from .state import Action, Facts
 
 STAGE = "relationship:pact"
 REFLECT = "pact_reflect"
+CONSULT = "pact_consult"
 LABELS = {
     "unmade": "尚未约定",
     "promised": "约定在先",
@@ -12,9 +13,26 @@ LABELS = {
     "repaired": "已公开更正",
 }
 
+ATTITUDES = {
+    "unmade": ("先核对再考虑", "我可以先和你核对抄本。等有了依据，再谈怎么处理。"),
+    "promised": ("愿意一起核对", "我愿意和你一起查，但我们说好了，先核对，再公开。"),
+    "kept": ("愿意继续合作", "我愿意继续和你核查。上次我们按约做了，这次也先核对，再公开。"),
+    "broken": ("谨慎，只愿当面核对", "可以当面一起核对。上次抄本未经核对就公开了，这次先把查证做完。"),
+    "repaired": ("愿意重新合作，先确认出处", "我愿意再和你核对。更正已经留下了，我们先一起确认出处。"),
+}
+
 
 def reflect_target(request: str) -> str | None:
     """Return the authored event requested by a supported recall question."""
+    if any(word in request for word in ("记得", "回顾", "回忆", "当时", "当初", "怎么处理", "怎么做")):
+        if any(word in request for word in ("重校", "重新校对")):
+            return "edition_recheck"
+        if any(word in request for word in ("批注", "异议", "页边")):
+            return "margin"
+        if any(word in request for word in ("缺行", "缺字", "缺失的一行", "补写")):
+            return "gap"
+        if "署名" in request:
+            return "edition_sign"
     pact_terms = ("约定", "约好", "答应", "承诺")
     mentions_pact = any(term in request for term in pact_terms)
     if mentions_pact and any(term in request for term in ("最初", "当初", "起初")):
@@ -73,6 +91,8 @@ def pact_actions(together: Facts) -> list[Action]:
                "更正我看见了。把原记录和更正一起留下，方便后来的人查证。"),
         Action(REFLECT, "talk", "guide", "请艾琳回顾约定", ("回顾约定", "还记得我们的约定", "怎么看待我们的约定"),
                together, dialogue="眼下我没有能引用的共同记录。"),
+        Action(CONSULT, "talk", "guide", "问艾琳是否愿意继续核查抄本",
+               ("愿意继续核查抄本", "愿意把那份抄本交给我"), together),
     ]
 
 

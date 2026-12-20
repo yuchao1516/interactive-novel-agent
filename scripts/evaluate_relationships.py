@@ -33,7 +33,8 @@ class RecordedModel:
 
     def complete(self, system, payload):
         trace = {
-            "relationship_evidence": payload["relationship_evidence"],
+            "relationship_evidence": (payload["relationship_evidence"] if "relationship_evidence" in payload
+                                      else payload["npc_attitude"]["memories"]),
             "verified_recap": payload.get("verified_recap"),
         }
         self.calls.append(trace)
@@ -266,16 +267,21 @@ def main():
         load_dotenv(args.env_file, override=True)
     else:
         load_dotenv(ROOT / ".env")
+    hostname = urlsplit(os.getenv("NOVEL_BASE_URL", "")).hostname
     qwen_plus = (
         os.getenv("NOVEL_MODEL") == "qwen-plus"
-        and urlsplit(os.getenv("NOVEL_BASE_URL", "")).hostname == "dashscope.aliyuncs.com"
+        and hostname == "dashscope.aliyuncs.com"
     )
+    nuaa = hostname == "token.nuaa.edu.cn"
     if args.backend == "remote" and args.modes != ["verified"]:
         parser.error("本次远程核验只允许运行 verified 模式。")
-    if args.backend == "remote" and not qwen_plus:
-        parser.error("指定配置不是 qwen-plus 阿里云端点；未发起请求。")
-    thinking = False if args.backend == "remote" and qwen_plus else None
-    model = MockLLM() if args.backend == "mock" else RemoteLLM(config, enable_thinking=thinking)
+    if args.backend == "remote" and not (qwen_plus or nuaa):
+        parser.error("远程核验使用阿里云 qwen-plus 或南航 Token 平台。")
+    thinking = False if args.backend == "remote" else None
+    request_interval = 2.2 if args.backend == "remote" and nuaa else 0
+    model = MockLLM() if args.backend == "mock" else RemoteLLM(
+        config, enable_thinking=thinking, min_request_interval=request_interval,
+    )
     raw = DATA.read_bytes()
     cases = json.loads(raw)
     started = datetime.now(timezone.utc)
@@ -286,6 +292,8 @@ def main():
         "python": platform.python_version(), "started_utc": started.isoformat(),
         "case_sha256": hashlib.sha256(raw).hexdigest(), "config": asdict(config),
         "enable_thinking": thinking,
+        "thinking_parameter": model.thinking_parameter if isinstance(model, RemoteLLM) else None,
+        "min_request_interval_seconds": request_interval,
         "max_remote_requests": len(cases) * len(args.modes) * (1 + config.repair_retries),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     rows = []

@@ -1,0 +1,130 @@
+{
+  "dev": {
+    "window": {
+      "input_tokens": 2051,
+      "output_tokens": 259,
+      "n": 10,
+      "available": 0,
+      "requests": 10,
+      "responses": 10,
+      "first_event": 0,
+      "stance": 0,
+      "both": 0,
+      "abstained": 10
+    },
+    "ranked": {
+      "input_tokens": 3531,
+      "output_tokens": 357,
+      "n": 10,
+      "available": 8,
+      "requests": 10,
+      "responses": 10,
+      "first_event": 8,
+      "stance": 5,
+      "both": 3,
+      "abstained": 0
+    },
+    "linked": {
+      "input_tokens": 3294,
+      "output_tokens": 360,
+      "n": 10,
+      "available": 10,
+      "requests": 10,
+      "responses": 10,
+      "first_event": 10,
+      "stance": 6,
+      "both": 6,
+      "abstained": 0
+    },
+    "history": {
+      "input_tokens": 4449,
+      "output_tokens": 359,
+      "n": 10,
+      "available": 10,
+      "requests": 10,
+      "responses": 10,
+      "first_event": 10,
+      "stance": 7,
+      "both": 7,
+      "abstained": 0
+    },
+    "game": {
+      "input_tokens": 19621,
+      "output_tokens": 888,
+      "n": 10,
+      "available": 10,
+      "requests": 10,
+      "responses": 10,
+      "engine_stance": 10,
+      "first_event": 10,
+      "direct": 10,
+      "fallback": 0,
+      "final_event": 10,
+      "preserved": 10
+    }
+  },
+  "holdout": {
+    "window": {
+      "input_tokens": 830,
+      "output_tokens": 97,
+      "n": 4,
+      "available": 0,
+      "requests": 4,
+      "responses": 4,
+      "first_event": 0,
+      "stance": 0,
+      "both": 0,
+      "abstained": 4
+    },
+    "ranked": {
+      "input_tokens": 1427,
+      "output_tokens": 144,
+      "n": 4,
+      "available": 4,
+      "requests": 4,
+      "responses": 4,
+      "first_event": 4,
+      "stance": 1,
+      "both": 1,
+      "abstained": 0
+    },
+    "linked": {
+      "input_tokens": 1321,
+      "output_tokens": 143,
+      "n": 4,
+      "available": 4,
+      "requests": 4,
+      "responses": 4,
+      "first_event": 2,
+      "stance": 2,
+      "both": 0,
+      "abstained": 0
+    },
+    "history": {
+      "input_tokens": 1879,
+      "output_tokens": 146,
+      "n": 4,
+      "available": 4,
+      "requests": 4,
+      "responses": 4,
+      "first_event": 2,
+      "stance": 2,
+      "both": 0,
+      "abstained": 0
+    },
+    "game": {
+      "input_tokens": 7848,
+      "output_tokens": 344,
+      "n": 4,
+      "available": 4,
+      "requests": 4,
+      "responses": 4,
+      "engine_stance": 4,
+      "first_event": 4,
+      "direct": 4,
+      "fallback": 0,
+      "final_event": 4,
+      "preserved": 4
+    }
+  }
+}

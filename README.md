@@ -20,6 +20,8 @@ python -m venv .venv
 
 ## 配置真实模型
 
+校勘支线「缺失的一行」的玩法、记忆策略及 16 条离线对照见[艾琳的长期记忆](docs/eileen-memory.md)。[真实模型实验](docs/verification/eileen-memory-comparison/qwen-report.md)记录了 14 个延迟追问的对照、失败案例与优化前后用量。
+
 ```powershell
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m pip install -r requirements-semantic.txt
@@ -37,7 +39,7 @@ Copy-Item .env.example .env
 
 ## 测试与实验
 
-本周进度见[2026 年 12 月 12 日团队与个人报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)，包含三位成员的可核验贡献、真实模型对照、双 Agent 匿名评分与回归结果。艾琳支线最新核验见[主任务复核报告](docs/verification/relationship-verified-recap-20261212/main-review.md)。
+本周进度见[2026 年 12 月 19 日团队与个人报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)，包含三位成员的工作、南航模型实验与 qwen-plus 延迟记忆对照。上期艾琳支线的双 Agent 评分与回归结果见[12 月 12 日复核报告](docs/verification/relationship-verified-recap-20261212/main-review.md)。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -61,4 +63,4 @@ Copy-Item .env.example .env
 - [lwh 团队阶段进度与分工](docs/team-progress-lwh-20261202.md)
 - [lwh 课程阶段报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)
 - [lwh 小说记忆实验与个人贡献报告](docs/lwh-contributions-and-report-20261202.md)
-- [lwh 小说记忆实验与贡献报告](docs/lwh-contributions-and-report-20261202.md)
+- [南航 API 实测与艾琳关系状态实验](docs/nuaa-evaluation-20261216.md)

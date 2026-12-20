@@ -4,9 +4,10 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import platform
 import random
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean, stdev
@@ -223,13 +224,23 @@ def main():
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--min-request-interval", type=float, default=0)
+    parser.add_argument("--disable-thinking", action="store_true")
+    parser.add_argument("--no-network-retries", action="store_true")
     args = parser.parse_args()
     if args.repeats < 1 or (args.limit is not None and args.limit < 1):
         parser.error("--repeats and --limit must be positive")
+    if not math.isfinite(args.min_request_interval) or args.min_request_interval < 0:
+        parser.error("--min-request-interval must be a finite nonnegative number of seconds")
     config = load_config()
+    if args.no_network_retries:
+        config = replace(config, network_retries=0)
     embedding = args.embedding or ("bge" if args.backend == "remote" else "char")
     try:
-        model = MockLLM() if args.backend == "mock" else RemoteLLM(config)
+        model = MockLLM() if args.backend == "mock" else RemoteLLM(
+            config, enable_thinking=False if args.disable_thinking else None,
+            min_request_interval=args.min_request_interval,
+        )
         vectorizer = Vectorizer(config.embedding_model, config.embedding_revision) if embedding == "bge" else Vectorizer()
     except (ModelError, ImportError, OSError, ValueError) as error:
         parser.exit(2, f"实验无法启动：{error}\n")
@@ -258,6 +269,10 @@ def main():
     }
     if args.suite == STORY_SUITE:
         metadata.update(suite=args.suite, fixture=str(dataset.relative_to(ROOT).as_posix()), setup_model=MockLLM.name)
+    if isinstance(model, RemoteLLM):
+        metadata.update(enable_thinking=model.enable_thinking, json_mode=model.json_mode,
+                        thinking_parameter=model.thinking_parameter if model.enable_thinking is not None else None,
+                        min_request_interval_seconds=model.min_request_interval)
     meta_path = output / "parameters.json"
     meta_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
     rows = []

@@ -1,0 +1,31 @@
+{
+  "backend": "remote",
+  "model": "deepseek-flash",
+  "embedding": "char-ngram",
+  "modes": [
+    "verified"
+  ],
+  "python": "3.11.5",
+  "started_utc": "2026-12-16T06:35:54.560240+00:00",
+  "case_sha256": "5aa8a09a8850740de98f01c79625b1d823cf91ee862a4280f3bb334e07fda069",
+  "config": {
+    "temperature": 0,
+    "max_tokens": 400,
+    "timeout": 45,
+    "network_retries": 0,
+    "repair_retries": 1,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "enable_thinking": false,
+  "min_request_interval_seconds": 2.2,
+  "max_remote_requests": 12
+}

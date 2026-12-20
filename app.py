@@ -12,7 +12,8 @@ from novel.agent import METHODS, Agent, Session
 from novel.config import load_config
 from novel.llm import MockLLM, ModelError, RemoteLLM
 from novel.memory import Vectorizer
-from novel.relationship import LABELS, STAGE, stage_label
+from novel.eileen import edition_choices, portrait, shared_memories
+from novel.relationship import CONSULT, LABELS, STAGE, stage_label
 from novel.state import PLAYERS, ROOT, load_worlds, violations
 from novel.storage import Conflict, Storage
 
@@ -71,7 +72,7 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
         world = worlds[session.world_id]
         player, facts = session.player, session.facts
         relationship_story = STAGE in facts
-        actions = world.actions(player, relationship_story)
+        actions = session.actions(world)
         display = {
             "world": world.id, "player": player, "chapter": facts["chapter"], "turn": session.turn,
             "location": world.locations[facts[f"at:{player}"]],
@@ -87,11 +88,21 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
             for line in lines:
                 line["stage"] = LABELS[line["stage"]]
             display["timeline"] = {"active": session.timeline_id, "lines": lines, "checkpoint": checkpoint}
+            shared = shared_memories(session.memories, player)
             display["pact"] = {
                 "stage": stage_label(facts),
-                "events": [{"turn": mem.turn, "text": mem.content} for mem in session.memories
-                           if mem.kind == "relationship" and mem.visible_to(player)],
+                "events": [{"turn": mem.turn, "text": mem.content} for mem in shared],
             }
+            if not violations(world, facts, player, actions[CONSULT]):
+                profile = portrait(facts[STAGE], shared)
+                scene, _ = edition_choices(facts, player, profile)
+                display["pact"]["attitude"] = profile.stance
+                display["pact"]["scene"] = scene
+                if "edition:gap" in facts:
+                    display["pact"]["impression"] = {
+                        "care": "认可你的考据" if profile.care >= 1 else "对校本仍有疑虑",
+                        "voice": "愿意直言" if profile.voice > 0 else "有所保留" if profile.voice < 0 else "谨慎交流",
+                    }
         response["story"] = display
         return response
 
@@ -127,7 +138,7 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
         method, selected = data.get("method", "M5"), data.get("action")
         if not isinstance(method, str) or method not in METHODS or not method.startswith("M"):
             abort(400, "未知的实验模式。")
-        actions = world.actions(session.player, STAGE in session.facts)
+        actions = session.actions(world)
         if selected is not None and (not isinstance(selected, str) or selected not in actions):
             abort(400, "未知的推荐行动。")
         query = data.get("text", "")
