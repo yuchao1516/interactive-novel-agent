@@ -24,13 +24,13 @@ def main() -> int:
     if args.output.exists():
         parser.error("输出文件已存在。")
 
-    config = replace(load_config(), max_tokens=400, network_retries=0, repair_retries=1)
+    config = replace(load_config(), network_retries=0, repair_retries=1)
     world = load_worlds()["castle"]
     vectorizer = Vectorizer()
     setup = Agent(MockLLM(), config, vectorizer)
     remote = args.backend == "remote"
     interval = 2.2 if remote else 0
-    model = RemoteLLM(config, enable_thinking=False, min_request_interval=interval) if remote else MockLLM()
+    model = RemoteLLM(config, min_request_interval=interval) if remote else MockLLM()
     agent = Agent(model, config, vectorizer)
     player = "lead"
     actions = world.actions(player, relationship_story=True)
@@ -52,7 +52,7 @@ def main() -> int:
 
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump({"model": model.name, "config": asdict(config), "setup_model": MockLLM.name,
-                   "min_request_interval_seconds": interval, "enable_thinking": False if remote else None,
+                   "min_request_interval_seconds": interval, "enable_thinking": config.enable_thinking if remote else None,
                    "thinking_parameter": model.thinking_parameter if remote else None,
                    "json_mode": model.json_mode if remote else None, "cases": rows},
                   stream, ensure_ascii=False, indent=2)

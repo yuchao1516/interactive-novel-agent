@@ -90,17 +90,17 @@ class NoRedirect(HTTPRedirectHandler):
 
 class RemoteLLM:
     def __init__(self, config: Config, *, enable_thinking: bool | None = None,
-                 min_request_interval: float = 0):
+                 min_request_interval: float | None = None):
         load_dotenv(ROOT / ".env")
         self.config = config
         self.name = os.getenv("NOVEL_MODEL", "").strip()
         base = os.getenv("NOVEL_BASE_URL", "").strip().rstrip("/")
         self.key = os.getenv("NOVEL_API_KEY", "").strip()
         self.json_mode = os.getenv("NOVEL_JSON_MODE", "1") == "1"
-        self.enable_thinking = enable_thinking
+        self.enable_thinking = config.enable_thinking if enable_thinking is None else enable_thinking
         model_id = self.name.rsplit("/", 1)[-1]
         self.thinking_parameter = "thinking" if model_id.startswith("deepseek-") else "enable_thinking"
-        self.min_request_interval = min_request_interval
+        self.min_request_interval = config.min_request_interval if min_request_interval is None else min_request_interval
         self.last_request_started: float | None = None
         url = urlparse(base)
         hostname = url.hostname
@@ -117,7 +117,8 @@ class RemoteLLM:
     def complete(self, system: str, payload: dict) -> Completion:
         started = time.perf_counter()
         body = {
-            "model": self.name, "temperature": self.config.temperature, "max_tokens": self.config.max_tokens,
+            "model": self.name, "temperature": self.config.temperature, "top_p": self.config.top_p,
+            "max_tokens": self.config.max_tokens,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -125,11 +126,10 @@ class RemoteLLM:
         }
         if self.json_mode:
             body["response_format"] = {"type": "json_object"}
-        if self.enable_thinking is not None:
-            if self.thinking_parameter == "thinking":
-                body["thinking"] = {"type": "enabled" if self.enable_thinking else "disabled"}
-            else:
-                body["enable_thinking"] = self.enable_thinking
+        if self.thinking_parameter == "thinking":
+            body["thinking"] = {"type": "enabled" if self.enable_thinking else "disabled"}
+        else:
+            body["enable_thinking"] = self.enable_thinking
         headers = {"Content-Type": "application/json"}
         if self.key:
             headers["Authorization"] = f"Bearer {self.key}"

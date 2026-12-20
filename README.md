@@ -27,7 +27,9 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m pip install -r requirements-semantic.txt
 ```
 
-用编辑器在本地 `.env` 设置 `NOVEL_BASE_URL`、`NOVEL_API_KEY` 和 `NOVEL_MODEL`。示例使用 Qwen 的 OpenAI 兼容接口。具体区域地址和模型能力以服务文档为准。 [阿里云百炼接口文档](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-api-via-openai-chat-completions)
+用编辑器在本地 `.env` 设置 `NOVEL_BASE_URL`、`NOVEL_API_KEY` 和 `NOVEL_MODEL`。示例采用团队参数清单中的南航 Token 平台和 DeepSeek V4.1 Flash。每位成员单独保管自己的密钥，不要提交到 GitHub。平台可用模型名称和接口能力如有变化，以平台显示为准。
+
+团队共享模型、生成、记忆和正式对照基线见[团队参数统一说明](docs/team-parameter-standard-20261220.md)。
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 app.py --backend remote --embedding bge

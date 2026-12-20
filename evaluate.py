@@ -224,13 +224,15 @@ def main():
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--min-request-interval", type=float, default=0)
+    parser.add_argument("--min-request-interval", type=float,
+                        help="Override the shared minimum interval in seconds")
     parser.add_argument("--disable-thinking", action="store_true")
     parser.add_argument("--no-network-retries", action="store_true")
     args = parser.parse_args()
     if args.repeats < 1 or (args.limit is not None and args.limit < 1):
         parser.error("--repeats and --limit must be positive")
-    if not math.isfinite(args.min_request_interval) or args.min_request_interval < 0:
+    if args.min_request_interval is not None and (
+            not math.isfinite(args.min_request_interval) or args.min_request_interval < 0):
         parser.error("--min-request-interval must be a finite nonnegative number of seconds")
     config = load_config()
     if args.no_network_retries:

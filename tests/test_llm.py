@@ -49,9 +49,20 @@ def test_remote_http_contract_and_retry(monkeypatch, model_id, thinking_fields):
     assert completion.network_retries == 1
     path, auth, body = requests[1]
     assert path == "/v1/chat/completions" and auth == "Bearer local-test-fixture"
+    assert body["temperature"] == 0 and body["top_p"] == 1 and body["max_tokens"] == 2048
     assert body["response_format"] == {"type": "json_object"}
     assert {key: value for key, value in body.items() if key in ("thinking", "enable_thinking")} == thinking_fields
     assert json.loads(body["messages"][1]["content"])["request"] == "观察"
+
+
+def test_remote_uses_shared_thinking_default(monkeypatch):
+    monkeypatch.setattr("novel.llm.load_dotenv", lambda _path: None)
+    monkeypatch.setenv("NOVEL_BASE_URL", "https://token.nuaa.edu.cn/v1")
+    monkeypatch.setenv("NOVEL_API_KEY", "local-test-fixture")
+    monkeypatch.setenv("NOVEL_MODEL", "deepseek-v4.1-flash")
+    model = RemoteLLM(load_config())
+    assert model.enable_thinking is True
+    assert model.thinking_parameter == "thinking"
 
 
 def test_missing_remote_key_has_clear_error(monkeypatch):

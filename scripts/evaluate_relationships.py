@@ -260,7 +260,7 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--env-file", type=Path, help="从已有本地配置读取远程模型，配置不进入结果")
     args = parser.parse_args()
-    config = replace(load_config(), temperature=0, max_tokens=400, network_retries=0, repair_retries=1)
+    config = replace(load_config(), temperature=0, network_retries=0, repair_retries=1)
     if args.env_file:
         if not args.env_file.is_file():
             parser.error("--env-file 指向的文件不存在")
@@ -277,7 +277,7 @@ def main():
         parser.error("本次远程核验只允许运行 verified 模式。")
     if args.backend == "remote" and not (qwen_plus or nuaa):
         parser.error("远程核验使用阿里云 qwen-plus 或南航 Token 平台。")
-    thinking = False if args.backend == "remote" else None
+    thinking = config.enable_thinking if args.backend == "remote" else None
     request_interval = 2.2 if args.backend == "remote" and nuaa else 0
     model = MockLLM() if args.backend == "mock" else RemoteLLM(
         config, enable_thinking=thinking, min_request_interval=request_interval,
