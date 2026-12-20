@@ -33,7 +33,8 @@ class RecordedModel:
 
     def complete(self, system, payload):
         trace = {
-            "relationship_evidence": payload["relationship_evidence"],
+            "relationship_evidence": (payload["relationship_evidence"] if "relationship_evidence" in payload
+                                      else payload["npc_attitude"]["memories"]),
             "verified_recap": payload.get("verified_recap"),
         }
         self.calls.append(trace)

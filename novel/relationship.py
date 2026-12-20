@@ -24,6 +24,15 @@ ATTITUDES = {
 
 def reflect_target(request: str) -> str | None:
     """Return the authored event requested by a supported recall question."""
+    if any(word in request for word in ("记得", "回顾", "回忆", "当时", "当初", "怎么处理", "怎么做")):
+        if any(word in request for word in ("重校", "重新校对")):
+            return "edition_recheck"
+        if any(word in request for word in ("批注", "异议", "页边")):
+            return "margin"
+        if any(word in request for word in ("缺行", "缺字", "缺失的一行", "补写")):
+            return "gap"
+        if "署名" in request:
+            return "edition_sign"
     pact_terms = ("约定", "约好", "答应", "承诺")
     mentions_pact = any(term in request for term in pact_terms)
     if mentions_pact and any(term in request for term in ("最初", "当初", "起初")):

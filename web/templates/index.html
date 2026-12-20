@@ -65,6 +65,11 @@
         <p class="idle">你会从角色的视角阅读故事，并用自己的行动决定接下来发生什么。</p>
       </div>
       <div class="interaction">
+        <section id="edition" hidden>
+          <h3>校记 · 缺失的一行</h3>
+          <p id="edition-scene"></p>
+          <div class="actions" id="edition-options"></div>
+        </section>
         <div id="actions" class="actions" aria-label="推荐行动"></div>
         <form id="turn-form">
           <label for="action-text">你想做什么？</label>
@@ -85,6 +90,7 @@
       <section id="pact-panel" hidden>
         <h3>艾琳的见证约定</h3>
         <p id="pact-stage" class="quiet"></p>
+        <div id="impression" hidden></div>
         <ol id="pact-events" class="evidence-list"></ol>
       </section>
       <details class="control-section">

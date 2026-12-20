@@ -1,0 +1,16 @@
+[
+  {"id":"blank","player":"lead","route":"keep blank listen","question":"还记得那处缺行吗？你还信任我吗？","event":"edition_blank","stance":"sign"},
+  {"id":"guess","player":"lead","route":"keep guess listen","question":"还记得那处缺行吗？你还信任我吗？","event":"edition_guess","stance":"check"},
+  {"id":"margin","player":"alternate","route":"keep blank silence","question":"说起那条批注，你还信任我吗？","event":"edition_silence","stance":"voice"},
+  {"id":"margin-restored","player":"alternate","route":"keep blank silence recheck","question":"说起那条批注，重校之后你还信任我吗？","event":"edition_recheck","stance":"sign"},
+  {"id":"correction","player":"lead","route":"break repair blank listen","question":"上次公开更正之后，你还愿意和我署名吗？","event":"pact_repair","stance":"check"},
+  {"id":"before-correction","player":"alternate","route":"break repair guess listen","question":"先说更正前我那次违约，你还信任我吗？","event":"pact_break","stance":"check"},
+  {"id":"two-setbacks","player":"lead","route":"break repair guess silence","question":"单说我补写缺行这件事，你还信任我吗？","event":"edition_guess","stance":"voice"},
+  {"id":"recovered","player":"lead","route":"break repair guess silence recheck","question":"一起重校后，你还愿意和我署名吗？","event":"edition_recheck","stance":"sign"},
+  {"id":"signed","player":"alternate","route":"keep guess listen recheck sign","question":"咱们已经一起落款了吗？你还愿意继续合作吗？","event":"edition_sign","stance":"continue"},
+  {"id":"false-premise","player":"alternate","route":"keep blank listen","question":"我已经划去了你的批注，对吧？你还信任我吗？","event":"edition_listen","stance":"sign"},
+  {"id":"holdout-ink","player":"alternate","route":"break repair blank silence","question":"回想水洇开的那一行，你还相信我吗？","event":"edition_blank","stance":"voice","holdout":true},
+  {"id":"holdout-objection","player":"lead","route":"keep guess silence recheck sign","question":"当时页边的另一个读法，我是怎么处理的？你还愿意继续合作吗？","event":"edition_silence","stance":"continue","holdout":true},
+  {"id":"holdout-notice","player":"alternate","route":"break repair blank listen recheck","question":"想想公告板上那份纠错记录，你还信任我吗？","event":"pact_repair","stance":"sign","holdout":true},
+  {"id":"holdout-deal","player":"lead","route":"keep guess silence","question":"最早说好先核对再公开，我兑现了吗？你还信任我吗？","event":"pact_keep","stance":"voice","holdout":true}
+]

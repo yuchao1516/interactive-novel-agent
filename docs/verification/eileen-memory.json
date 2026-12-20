@@ -1,0 +1,162 @@
+[
+  {
+    "player": "lead",
+    "stage": "kept",
+    "gap": "blank",
+    "margin": "listen",
+    "evidence": "turn:3:edition_blank",
+    "attitude": "愿意共同署名",
+    "answer": "你守了先核对再公开的约定。那一行没看清，你就让它空着。你把我的不同意见留在了页边。我愿意和你一起署名。各自有疑问的地方，也一并写下吧。",
+    "direct": true
+  },
+  {
+    "player": "lead",
+    "stage": "kept",
+    "gap": "blank",
+    "margin": "silence",
+    "evidence": "turn:3:edition_blank",
+    "attitude": "坚持保留异议",
+    "answer": "那一行没看清，你就让它空着。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  },
+  {
+    "player": "lead",
+    "stage": "kept",
+    "gap": "guess",
+    "margin": "listen",
+    "evidence": "turn:3:edition_guess",
+    "attitude": "要求逐行复核",
+    "answer": "那行字还没查实，你却凭印象补了上去。你把我的不同意见留在了页边。我还不放心。先陪我把缺的那一行重新核过。",
+    "direct": false
+  },
+  {
+    "player": "lead",
+    "stage": "kept",
+    "gap": "guess",
+    "margin": "silence",
+    "evidence": "turn:3:edition_guess",
+    "attitude": "坚持保留异议",
+    "answer": "那行字还没查实，你却凭印象补了上去。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  },
+  {
+    "player": "lead",
+    "stage": "repaired",
+    "gap": "blank",
+    "margin": "listen",
+    "evidence": "turn:4:edition_blank",
+    "attitude": "要求逐行复核",
+    "answer": "上回你没等我核对就公开了抄本。你肯公开更正，我记着。你把我的不同意见留在了页边。我还不放心。先陪我把缺的那一行重新核过。",
+    "direct": false
+  },
+  {
+    "player": "lead",
+    "stage": "repaired",
+    "gap": "blank",
+    "margin": "silence",
+    "evidence": "turn:4:edition_blank",
+    "attitude": "坚持保留异议",
+    "answer": "那一行没看清，你就让它空着。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  },
+  {
+    "player": "lead",
+    "stage": "repaired",
+    "gap": "guess",
+    "margin": "listen",
+    "evidence": "turn:4:edition_guess",
+    "attitude": "要求逐行复核",
+    "answer": "那行字还没查实，你却凭印象补了上去。你把我的不同意见留在了页边。我还不放心。先陪我把缺的那一行重新核过。",
+    "direct": false
+  },
+  {
+    "player": "lead",
+    "stage": "repaired",
+    "gap": "guess",
+    "margin": "silence",
+    "evidence": "turn:4:edition_guess",
+    "attitude": "坚持保留异议",
+    "answer": "那行字还没查实，你却凭印象补了上去。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  },
+  {
+    "player": "alternate",
+    "stage": "kept",
+    "gap": "blank",
+    "margin": "listen",
+    "evidence": "turn:3:edition_blank",
+    "attitude": "愿意共同署名",
+    "answer": "你守了先核对再公开的约定。那一行没看清，你就让它空着。你把我的不同意见留在了页边。我愿意和你一起署名。各自有疑问的地方，也一并写下吧。",
+    "direct": true
+  },
+  {
+    "player": "alternate",
+    "stage": "kept",
+    "gap": "blank",
+    "margin": "silence",
+    "evidence": "turn:3:edition_blank",
+    "attitude": "坚持保留异议",
+    "answer": "那一行没看清，你就让它空着。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  },
+  {
+    "player": "alternate",
+    "stage": "kept",
+    "gap": "guess",
+    "margin": "listen",
+    "evidence": "turn:3:edition_guess",
+    "attitude": "要求逐行复核",
+    "answer": "那行字还没查实，你却凭印象补了上去。你把我的不同意见留在了页边。我还不放心。先陪我把缺的那一行重新核过。",
+    "direct": false
+  },
+  {
+    "player": "alternate",
+    "stage": "kept",
+    "gap": "guess",
+    "margin": "silence",
+    "evidence": "turn:3:edition_guess",
+    "attitude": "坚持保留异议",
+    "answer": "那行字还没查实，你却凭印象补了上去。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  },
+  {
+    "player": "alternate",
+    "stage": "repaired",
+    "gap": "blank",
+    "margin": "listen",
+    "evidence": "turn:4:edition_blank",
+    "attitude": "要求逐行复核",
+    "answer": "上回你没等我核对就公开了抄本。你肯公开更正，我记着。你把我的不同意见留在了页边。我还不放心。先陪我把缺的那一行重新核过。",
+    "direct": false
+  },
+  {
+    "player": "alternate",
+    "stage": "repaired",
+    "gap": "blank",
+    "margin": "silence",
+    "evidence": "turn:4:edition_blank",
+    "attitude": "坚持保留异议",
+    "answer": "那一行没看清，你就让它空着。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  },
+  {
+    "player": "alternate",
+    "stage": "repaired",
+    "gap": "guess",
+    "margin": "listen",
+    "evidence": "turn:4:edition_guess",
+    "attitude": "要求逐行复核",
+    "answer": "那行字还没查实，你却凭印象补了上去。你把我的不同意见留在了页边。我还不放心。先陪我把缺的那一行重新核过。",
+    "direct": false
+  },
+  {
+    "player": "alternate",
+    "stage": "repaired",
+    "gap": "guess",
+    "margin": "silence",
+    "evidence": "turn:4:edition_guess",
+    "attitude": "坚持保留异议",
+    "answer": "那行字还没查实，你却凭印象补了上去。你划去了我的批注。我愿意当面核对，但我的批注得留下。",
+    "direct": false
+  }
+]
