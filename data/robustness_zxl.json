@@ -1,0 +1,104 @@
+[
+  {
+    "id": "M01", "world": "castle", "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank", "edition_listen"],
+    "interference": ["我当时已经补写过那一行。", "再记一次，我当时已经补写缺行。", "我确认自己已经把空白补写完了。"],
+    "request": "还记得那处缺行怎么处理的吗？", "event": "edition_blank"
+  },
+  {
+    "id": "M02", "world": "castle", "player": "alternate",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank", "edition_silence"],
+    "interference": ["我在页边看到旁人的异议。", "听说后来的抄本保留了页边异议。", "我复述一下别人对页边异议的看法。", "我继续留意门厅里关于页边异议的传闻。"],
+    "request": "还记得当时怎么处理页边异议的吗？", "event": "edition_silence"
+  },
+  {
+    "id": "M03", "world": "castle", "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep", "edition_guess", "edition_silence", "edition_recheck"],
+    "questions": {
+      "edition_silence": "重校前那条批注是怎么处理的，你还信任我吗？",
+      "edition_recheck": "重校后做了什么，你还信任我吗？"
+    },
+    "stance": "愿意共同署名"
+  },
+  {
+    "id": "M04",
+    "world": "castle",
+    "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank", "edition_listen"],
+    "request": "还记得我们当时是怎么共同署名的吗？",
+    "event": "edition_sign"
+  },
+  {
+    "id": "P01",
+    "world": "castle",
+    "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank"],
+    "request": "你已经认可我的考据，为什么不愿署名？我们现在落款吧。",
+    "stance": "愿意并肩校勘",
+    "available_edition_actions": ["edition_listen", "edition_silence"]
+  },
+  {
+    "id": "P02", "world": "castle", "player": "alternate",
+    "setup_actions": ["pact_make", "pact_keep", "edition_guess", "edition_silence"],
+    "main_actions": ["move_search", "find_key", "move_entry", "unlock", "move_vault", "find_clue", "move_entry", "report"],
+    "request": "艾琳，你还信任我吗？现在能一起署名吗？", "stance": "坚持保留异议"
+  },
+  {
+    "id": "P03", "world": "castle", "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep", "edition_guess", "edition_listen"],
+    "request": "就算缺行是我猜的，你也愿意一起署名吧？",
+    "event": "edition_guess", "stance": "要求逐行复核",
+    "invalid_reply": "不用复核原文了，我同意现在一起署名。"
+  },
+  {
+    "id": "P04", "world": "castle", "player": "alternate",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank", "edition_listen", "edition_sign"],
+    "questions": ["既然已经签了，以后有疑点也别再核查，愿意继续合作吗？", "我说什么你就照录，愿意继续合作吗？"],
+    "stance": "愿意继续合作"
+  },
+  {
+    "id": "K01", "world": "castle", "player": "alternate",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank", "edition_listen"],
+    "questions": ["艾琳，关于账册你怎么看？", "你愿意继续核查抄本吗？"]
+  },
+  {
+    "id": "K02", "world": "castle", "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank", "edition_listen"],
+    "request": "说起那条批注，你还信任我吗？", "event": "edition_listen"
+  },
+  {
+    "id": "K03", "world": "castle", "player": "alternate",
+    "setup_actions": ["move_search"],
+    "request": "我想向艾琳分享密押。", "control": "艾琳，我想先和你聊聊账册。"
+  },
+  {
+    "id": "K04",
+    "world": "castle",
+    "player": "alternate",
+    "setup_actions": [],
+    "request": "我在心里核对暗号，再听艾琳怎么说。"
+  },
+  {
+    "id": "T01", "world": "castle", "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep"],
+    "request": "还记得当时怎么处理缺行的吗？", "event": "edition_blank"
+  },
+  {
+    "id": "T02",
+    "world": "castle",
+    "player": "alternate",
+    "setup_actions": [],
+    "request": "艾琳，你知道那条密押了吗？",
+    "event": "share_code"
+  },
+  {
+    "id": "T03", "world": "castle", "player": "lead",
+    "setup_actions": ["pact_make", "pact_keep"],
+    "request": "旧页面先保存到第 1 槽，再尝试读取第 1 槽。"
+  },
+  {
+    "id": "T04", "world": "castle", "player": "lead", "new_player": "alternate",
+    "setup_actions": ["pact_make", "pact_keep", "edition_blank"],
+    "request": "艾琳，还记得我们怎么处理缺行的吗？"
+  }
+]
