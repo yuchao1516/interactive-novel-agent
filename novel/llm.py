@@ -90,7 +90,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 class RemoteLLM:
     def __init__(self, config: Config, *, enable_thinking: bool | None = None,
-                 min_request_interval: float = 0):
+                 min_request_interval: float = 0, top_p: float | None = None):
         load_dotenv(ROOT / ".env")
         self.config = config
         self.name = os.getenv("NOVEL_MODEL", "").strip()
@@ -98,6 +98,7 @@ class RemoteLLM:
         self.key = os.getenv("NOVEL_API_KEY", "").strip()
         self.json_mode = os.getenv("NOVEL_JSON_MODE", "1") == "1"
         self.enable_thinking = enable_thinking
+        self.top_p = top_p
         model_id = self.name.rsplit("/", 1)[-1]
         self.thinking_parameter = "thinking" if model_id.startswith("deepseek-") else "enable_thinking"
         self.min_request_interval = min_request_interval
@@ -125,6 +126,8 @@ class RemoteLLM:
         }
         if self.json_mode:
             body["response_format"] = {"type": "json_object"}
+        if self.top_p is not None:
+            body["top_p"] = self.top_p
         if self.enable_thinking is not None:
             if self.thinking_parameter == "thinking":
                 body["thinking"] = {"type": "enabled" if self.enable_thinking else "disabled"}

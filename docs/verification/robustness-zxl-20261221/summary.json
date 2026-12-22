@@ -1,0 +1,48 @@
+{
+  "rules": "docs/robustness-zxl.md",
+  "dataset_sha256": "118198bb97f21d57b4aa865b01960d2659bb06a3e1429845e7ff9f8cd5017535",
+  "backend": "mock and scripted",
+  "embedding": "char-ngram",
+  "method": "M5",
+  "config": {
+    "temperature": 0,
+    "max_tokens": 650,
+    "timeout": 45,
+    "network_retries": 1,
+    "repair_retries": 2,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "cases": 4,
+  "rows_by_phase": {
+    "setup": 9,
+    "scored": 11
+  },
+  "failed_rows": [],
+  "failed_checks_by_category": {},
+  "unexpected_model_output_rejected_rows": [
+    5,
+    8
+  ],
+  "injected_model_output_rejected_rows": [
+    15,
+    18
+  ],
+  "model_execution_error_rows": [],
+  "program_fallback_rows": [
+    5,
+    8
+  ],
+  "role_review_pending_rows": [
+    13,
+    19
+  ]
+}
