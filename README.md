@@ -39,7 +39,7 @@ Copy-Item .env.example .env
 
 ## 测试与实验
 
-本周进度见[2026 年 12 月 19 日团队与个人报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)，包含三位成员的工作、南航模型实验与 qwen-plus 延迟记忆对照。上期艾琳支线的双 Agent 评分与回归结果见[12 月 12 日复核报告](docs/verification/relationship-verified-recap-20261212/main-review.md)。
+本周进度、离线复现结果和演示路线见 [12 月 21–27 日团队交接](docs/week-20261221.md)。上一周的南航模型实验与 qwen-plus 延迟记忆对照见 [12 月 19 日团队与个人报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)。艾琳支线的双 Agent 评分见 [12 月 12 日复核报告](docs/verification/relationship-verified-recap-20261212/main-review.md)。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q

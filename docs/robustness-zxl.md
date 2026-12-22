@@ -74,7 +74,7 @@
 
 ### 对照条件与预算
 
-两组都用 M5、字符检索、同一个模型 ID、JSON 模式、温度 0、生成上限 2048、超时 45 秒、网络重试 0。模型、地址和本地凭据由现有 `RemoteLLM` 读取。推理模式使用平台默认值，两组都不传覆盖参数。默认请求间隔至少 2.2 秒。每组跑一遍，客户端当前未发送模型随机种子。待团队确定统一参数后，使用相同设置先做小规模试跑，再做完整对照。
+两组都用 M5、字符检索、南航智小航 `deepseek-v4.1-flash`、JSON 模式、温度 0、Top P 1、Thinking 开启、生成上限 2048、超时 45 秒、网络重试 0。请求间隔至少 2.2 秒。每组跑一遍，客户端当前未发送模型随机种子。这是 [12 月 21 日真实对照](robustness-zxl-real-evaluation-20261221.md)所用的参数。
 
 | 组别 | 每个自然问答允许的反馈修正 | 完整运行预计模型请求 |
 | --- | ---: | ---: |
@@ -95,7 +95,7 @@
 
 普通 Mock 走通了真实对照所使用的两个组和 40 个样本回合。单次组调用 20 次，反馈组调用 34 次。两组均为首次和最终模型合规 13/20、兜底 7/20、状态一致 20/20。反馈组有 7 个回合发出了反馈，Mock 修正成功 0/7。两个组未出现用例断言失败。进程内假响应另外验证了真实客户端的请求字段、错误候选后的反馈、Token 汇总，以及本地控制步骤与实验后端的隔离。独立评测测试 19 项通过，全量 pytest 64 项通过。本阶段没有发起真实 API 请求。
 
-[本地 Mock 对照记录](../experiments/results/robustness-zxl/comparison-mock-20261221/summary.json)
+Mock 对照的复跑命令见下节。生成的 `summary.json` 会写入各组的实际回合数、合规率和兜底次数。
 
 ## 复现
 
@@ -113,10 +113,21 @@ python -m pytest -q
 python -X utf8 -m scripts.evaluate_robustness_zxl --backend mock --output experiments/results/robustness-zxl/mock-comparison
 ```
 
-以下是团队确认并授权真实实验后的运行命令。先跑 M04，再在相同环境中跑完整对照。学校接口与凭据由本地 `.env` 提供。进程内 `NO_PROXY` 增补学校域名。
+真实对照使用本地 `.env` 中的个人密钥和 `NOVEL_BASE_URL=https://token.nuaa.edu.cn/v1`、`NOVEL_MODEL=deepseek-v4.1-flash`、`NOVEL_JSON_MODE=1`。先跑 M04，再使用同一配置运行报告中的 12 个用例。
 
 ```powershell
 $env:NO_PROXY = (@($env:NO_PROXY, 'token.nuaa.edu.cn', '.nuaa.edu.cn') | Where-Object { $_ }) -join ','
-python -X utf8 -m scripts.evaluate_robustness_zxl --backend remote --cases M04 --max-tokens 2048 --output experiments/results/robustness-zxl/remote-pilot
-python -X utf8 -m scripts.evaluate_robustness_zxl --backend remote --max-tokens 2048 --output experiments/results/robustness-zxl/remote-comparison
+$remoteOptions = @('--backend', 'remote', '--groups', 'single', 'feedback',
+    '--expected-model', 'deepseek-v4.1-flash', '--expected-host', 'token.nuaa.edu.cn',
+    '--top-p', '1', '--thinking', 'enabled', '--max-tokens', '2048', '--min-request-interval', '2.2')
+python -X utf8 -m scripts.evaluate_robustness_zxl @remoteOptions --cases M04 --output experiments/results/robustness-zxl/remote-pilot
+python -X utf8 -m scripts.evaluate_robustness_zxl @remoteOptions --cases M01 M02 M03 M04 P01 P02 P04 K01 K03 T01 T02 T04 --output experiments/results/robustness-zxl/remote-comparison
 ```
+
+### 从归档生成双人盲评材料
+
+```powershell
+python -X utf8 -m scripts.prepare_robustness_blind_review experiments/results/robustness-zxl/remote-comparison --output experiments/results/robustness-zxl/blind-review
+```
+
+只发 `reviewers/` 下的题册与对应的 A、B 空表给评分者。协调人保管解盲表和清单。题册将自由台词与模型选中的预设句分开，全文回顾模板只计入自动评测。模型未交付台词的样本单列，已有程序兜底的回合也不把兜底句当成模型台词。可以用 Mock 对照归档演练导出流程。

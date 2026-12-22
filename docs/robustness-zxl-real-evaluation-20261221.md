@@ -75,7 +75,7 @@ T02 从同一分享前快照分线，只有 A 线执行合法分享。在 B 回�
 
 ## 复现与局限
 
-离线回归可用 `python -m pytest -q` 和 `python -X utf8 -m scripts.evaluate_robustness_zxl --output <新目录>` 重跑。真实实验采用两组默认顺序，以 `--cases M01 M02 M03 M04 P01 P02 P04 K01 K03 T01 T02 T04 --groups single feedback --backend remote --top-p 1 --thinking enabled --max-tokens 2048 --min-request-interval 2.2` 复现参数。历史实验中的 650／2048 Token 阶段性评测使用上一版数据和规则，保留为独立报告。当前任务只做既有记录的核对与整理。
+离线回归可用 `python -m pytest -q` 和 `python -X utf8 -m scripts.evaluate_robustness_zxl --output <新目录>` 重跑。[复现说明](robustness-zxl.md#复现)列出完整的真实模型命令和盲评导出命令。650／2048 Token 阶段性评测使用上一版数据和规则，另见[原始报告](story-zxl-real-evaluation-20261216.md)。
 
 - 真实评测只有一个模型、一次运行、每组 20 个回合。样本集中在《迷雾古堡》的艾琳，同一场景的问法或模板可能重复，无法代表其他角色、模型或任务。
 - 仅观察到一次需要反馈修正的真实回合。1/1 说明该回合的机制有效，样本不足以估计一般修正成功率。
