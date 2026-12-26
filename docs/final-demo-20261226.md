@@ -28,4 +28,4 @@ python -m venv .venv
 python -X utf8 experiments/qlora_eileen/audit_result.py experiments/qlora_eileen/results/20261226
 ```
 
-分别验证自动测试、16 条 Mock HTTP 路线、微调数据与 40 题的已存结果；第三条不重新训练或推理。真实模型需按 README 配置环境变量，运行报告中的命令会实际调用 API 并产生费用；训练复现需要有 GPU 和联网的 Kaggle 或兼容环境。项目无已经录制的结题视频，此文是可操作的演示讲稿。
+分别验证自动测试、16 条 Mock HTTP 路线、微调数据与 40 题的已存结果。第三条不重新训练或推理。真实模型需按 README 配置环境变量，运行报告中的命令会实际调用 API 并产生费用。训练复现需要有 GPU 和联网的 Kaggle 或兼容环境。结题版本另有[实机演示视频](../deliverables/20261226/demo/interactive-novel-demo.mp4)，展示实际 Mock 浏览器操作。
