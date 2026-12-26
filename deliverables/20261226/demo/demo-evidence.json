@@ -1,0 +1,9 @@
+{
+  "backend": "mock",
+  "version": "d6aa0aa",
+  "UI_screenshots": 8,
+  "branch_a_attitude": "愿意共同署名",
+  "branch_b_attitude": "要求逐行复核",
+  "after_repair_attitude": "愿意共同署名",
+  "route_completed": true
+}

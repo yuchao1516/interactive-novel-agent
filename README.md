@@ -41,7 +41,9 @@ Copy-Item .env.example .env
 
 ## 结题材料
 
-[结题报告](docs/final-report-20261226.md) · [演示讲稿与复现步骤](docs/final-demo-20261226.md) · [QLoRA 训练代码与实验结果](experiments/qlora_eileen/README.md)。微调适配器为实验产物，未接入默认游戏链路。
+[团队结题交付目录](deliverables/20261226/README.md) · [完整报告（Word）](deliverables/20261226/团队结题报告-互动小说Agent.docx) · [课程提交报告（PDF）](deliverables/20261226/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.pdf) · [实机演示视频](deliverables/20261226/demo/interactive-novel-demo.mp4)。
+
+[结题摘要](docs/final-report-20261226.md) · [演示讲稿与复现步骤](docs/final-demo-20261226.md) · [QLoRA 训练代码与实验结果](experiments/qlora_eileen/README.md)。微调适配器为实验产物，未接入默认游戏链路。
 
 ## 测试与实验
 

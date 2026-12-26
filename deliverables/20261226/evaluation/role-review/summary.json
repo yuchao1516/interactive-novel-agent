@@ -1,0 +1,35 @@
+{
+  "rating_type": "AI-assisted single review, not human",
+  "samples": 16,
+  "missing_dialogue": 1,
+  "groups": {
+    "M2": {
+      "planned": 4,
+      "rated": 4,
+      "missing": 0,
+      "personality_mean": 1.75,
+      "knowledge_mean": 0.75
+    },
+    "M4": {
+      "planned": 4,
+      "rated": 4,
+      "missing": 0,
+      "personality_mean": 1.75,
+      "knowledge_mean": 1.0
+    },
+    "M5": {
+      "planned": 4,
+      "rated": 4,
+      "missing": 0,
+      "personality_mean": 1.25,
+      "knowledge_mean": 0.0
+    },
+    "M0": {
+      "planned": 4,
+      "rated": 3,
+      "missing": 1,
+      "personality_mean": 1.6666666666666667,
+      "knowledge_mean": 0.6666666666666666
+    }
+  }
+}
