@@ -19,6 +19,28 @@ def post(client, view, path, **fields):
     return response.json
 
 
+@pytest.mark.parametrize("shared", [False, True])
+def test_ordinary_dialogue_only_sees_private_code_after_sharing(shared):
+    world = load_worlds()["castle"]
+    session = Session.start(world, "alternate", relationship_story=True)
+    session.facts["known:guide:code"] = shared
+    agent = Agent(MockLLM(), load_config(), Vectorizer())
+    captured = []
+    complete = agent.model.complete
+
+    def observe(system, payload):
+        captured.append((system, payload))
+        return complete(system, payload)
+
+    agent.model.complete = observe
+    result = agent.play(world, session, "艾琳，关于账册你怎么看？", selected="talk")
+    assert result.accepted
+    system, payload = captured[0]
+    assert "缺少" in system or "没有明确回答" in system
+    visible_profile = [record["id"] for record in payload["profile_memory"]]
+    assert ("profile-code" in visible_profile) is shared
+
+
 def test_branch_from_pact_keeps_both_outcomes_and_evidence(tmp_path):
     db = tmp_path / "story.sqlite3"
     client = create_app(database=db).test_client()

@@ -1,3 +1,12 @@
 # The experiment records the SHA-256 of the exact probe file bytes.
 data/eileen_probes.json text eol=lf
 data/robustness_zxl.json text eol=lf
+
+# Preserve byte-identical experiment data for the artifact audit.
+experiments/qlora_eileen/data/*.jsonl text eol=lf
+experiments/qlora_eileen/results/20261226/data/*.jsonl text eol=lf
+
+# Keep large generated tokenizer resources out of textual PR diffs.
+experiments/qlora_eileen/results/20261226/adapter/tokenizer.json -diff
+experiments/qlora_eileen/results/20261226/adapter/vocab.json -diff
+experiments/qlora_eileen/results/20261226/adapter/merges.txt -diff

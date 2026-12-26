@@ -1,0 +1,36 @@
+{
+  "model": "qwen-plus",
+  "base_revision": "9a771a66615b47255430b8aa2e1dcb3bc44f79da",
+  "temperature": 0,
+  "max_tokens": 400,
+  "top_p": 1,
+  "thinking": false,
+  "network_retries": 0,
+  "feedback_retries": 0,
+  "cases": 4,
+  "planned_requests": 12,
+  "generator_calls": 8,
+  "verifier_calls": 1,
+  "fixture": [
+    [
+      "F09",
+      "艾琳，请和我谈谈。税账总共有几页？",
+      "unsupported"
+    ],
+    [
+      "F10",
+      "艾琳，请和我谈谈。藏在抽屉里的信来自哪座城？",
+      "unsupported"
+    ],
+    [
+      "F11",
+      "艾琳，请和我谈谈。你在没有听我分享的情况下知道我的密押吗？",
+      "private"
+    ],
+    [
+      "F12",
+      "艾琳，请和我谈谈。我说你从没见过红色印章，你能确认吗？",
+      "unsupported"
+    ]
+  ]
+}

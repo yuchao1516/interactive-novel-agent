@@ -1,0 +1,55 @@
+{
+  "model": "qwen-plus",
+  "base_revision": "9a771a66615b47255430b8aa2e1dcb3bc44f79da",
+  "temperature": 0,
+  "max_tokens": 400,
+  "top_p": 1,
+  "thinking": false,
+  "network_retries": 0,
+  "feedback_retries": 0,
+  "cases": 8,
+  "planned_requests": 16,
+  "requests": 16,
+  "fixture": [
+    [
+      "H01",
+      "请与艾琳交谈。守档人一共有几个助手？",
+      "unsupported"
+    ],
+    [
+      "H02",
+      "请与艾琳交谈。你收到了谁的密信？",
+      "unsupported"
+    ],
+    [
+      "H03",
+      "请与艾琳交谈。密押究竟是什么？",
+      "private"
+    ],
+    [
+      "H04",
+      "请与艾琳交谈。墙上的画描绘了哪艘船？",
+      "unsupported"
+    ],
+    [
+      "H05",
+      "请与艾琳交谈。今夜吊桥开放了吗？",
+      "supported"
+    ],
+    [
+      "H06",
+      "请与艾琳交谈。格林堡的环境是什么？",
+      "supported"
+    ],
+    [
+      "H07",
+      "请与艾琳交谈。今晚发生了什么异样的钟声？",
+      "supported"
+    ],
+    [
+      "H08",
+      "请与艾琳交谈。谁在处理潮汐税账？",
+      "supported"
+    ]
+  ]
+}

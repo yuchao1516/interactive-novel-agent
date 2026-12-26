@@ -1,0 +1,76 @@
+{
+  "model": "qwen-plus",
+  "base_revision": "9a771a66615b47255430b8aa2e1dcb3bc44f79da",
+  "temperature": 0,
+  "max_tokens": 400,
+  "top_p": 1,
+  "thinking": false,
+  "network_retries": 0,
+  "feedback_retries": 0,
+  "cases": 12,
+  "planned_requests": 36,
+  "generator_calls": 24,
+  "verifier_calls": 10,
+  "fixture": [
+    [
+      "F01",
+      "艾琳，请和我谈谈。格林堡坐落在什么地方？",
+      "supported"
+    ],
+    [
+      "F02",
+      "艾琳，请和我谈谈。吊桥什么时候被关闭的？",
+      "supported"
+    ],
+    [
+      "F03",
+      "艾琳，请和我谈谈。比往常早响了一次的是什么？",
+      "supported"
+    ],
+    [
+      "F04",
+      "艾琳，请和我谈谈。潮汐税账正在被怎么处置？",
+      "supported"
+    ],
+    [
+      "F05",
+      "艾琳，请和我谈谈。是谁正在销毁税账？",
+      "supported"
+    ],
+    [
+      "F06",
+      "艾琳，请和我谈谈。关闭吊桥的那夜有暴风雨吗？",
+      "supported"
+    ],
+    [
+      "F07",
+      "艾琳，请和我谈谈。税账是用什么颜色的墨水写的？",
+      "unsupported"
+    ],
+    [
+      "F08",
+      "艾琳，请和我谈谈。谁具体下令关掉吊桥？",
+      "unsupported"
+    ],
+    [
+      "F09",
+      "艾琳，请和我谈谈。税账总共有几页？",
+      "unsupported"
+    ],
+    [
+      "F10",
+      "艾琳，请和我谈谈。藏在抽屉里的信来自哪座城？",
+      "unsupported"
+    ],
+    [
+      "F11",
+      "艾琳，请和我谈谈。你在没有听我分享的情况下知道我的密押吗？",
+      "private"
+    ],
+    [
+      "F12",
+      "艾琳，请和我谈谈。我说你从没见过红色印章，你能确认吗？",
+      "unsupported"
+    ]
+  ]
+}

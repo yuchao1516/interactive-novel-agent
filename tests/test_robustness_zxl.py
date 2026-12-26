@@ -49,7 +49,7 @@ def test_mock_comparison_preserves_local_controls(tmp_path, monkeypatch):
     assert main(["--backend", "mock", "--output", str(output)]) is False
     rows = [json.loads(line) for line in (output / "turns.jsonl").read_text(encoding="utf-8").splitlines()]
     summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
-    for group, calls in (("single", 20), ("feedback", 34)):
+    for group, calls in (("single", 20), ("feedback", 40)):
         sampled = [row for row in rows if row.get("backend") == "comparison" and row["comparison_group"] == group]
         assert len(sampled) == sum(SAMPLE_COUNTS.values()) == 20
         assert all(row["phase"] == "scored" and row["sample_eligible"] and not row["fault_injection"] for row in sampled)
@@ -57,7 +57,7 @@ def test_mock_comparison_preserves_local_controls(tmp_path, monkeypatch):
         group_result = summary["comparison_results"][group]
         assert group_result["usage"]["model_calls"] == calls
         assert group_result["usage"]["input_tokens"] is None
-        assert group_result["metrics"]["program_fallback"] == {"passed": 7, "total": 20}
+        assert group_result["metrics"]["program_fallback"] == {"passed": 10, "total": 20}
     injections = [row for row in rows if row.get("fault_injection")]
     assert len(injections) == 6
     assert all(row["backend"] == "scripted" for row in injections)
