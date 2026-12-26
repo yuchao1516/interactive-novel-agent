@@ -1,6 +1,7 @@
 """Serve the novel UI and isolate progress by an anonymous browser cookie."""
 
 import argparse
+import os
 import re
 import secrets
 from pathlib import Path
@@ -25,7 +26,8 @@ def create_app(backend: str = "mock", embedding: str = "char", database: Path = 
     config = load_config()
     model = MockLLM() if backend == "mock" else RemoteLLM(config)
     vectorizer = Vectorizer(config.embedding_model, config.embedding_revision) if embedding == "bge" else Vectorizer()
-    agent = Agent(model, config, vectorizer)
+    semantic_review = backend == "remote" and os.getenv("NOVEL_SEMANTIC_REVIEW") == "1"
+    agent = Agent(model, config, vectorizer, dialogue_verifier=model if semantic_review else None)
     store = Storage(database)
     worlds = load_worlds()
 

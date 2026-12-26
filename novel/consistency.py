@@ -78,6 +78,37 @@ def consultation_errors(proposal: Proposal) -> list[str]:
     return []
 
 
+def grounded_dialogue_errors(dialogue: str, sources: list[str]) -> list[str]:
+    """Accept only copied evidence clauses and authored neutral responses."""
+    neutral = {
+        "我不知道", "我不清楚", "我不能确认", "目前没有足够的证据",
+        "我还不能确认", "我们可以一起核查", "请先提供证据", "我们再核对一次",
+        "先看看手头有哪些凭据", "先看看手头有哪些凭据，再决定下一步",
+        "先拿出可以核对的记录", "我知道",
+    }
+    clauses = [part.strip(" \t\n“”‘’\"'") for part in re.split(r"[，,。！？!?；;\n]", dialogue) if part.strip()]
+    if not clauses:
+        return ["交谈需要有依据的台词。"]
+    for clause in clauses:
+        if clause not in neutral and not any(clause in source for source in sources):
+            return [f"台词缺少可逐字核对的依据：{clause[:80]}"]
+    return []
+
+
+def unsupported_absence_errors(dialogue: str, sources: list[str]) -> list[str]:
+    """Lack of evidence does not prove that an event or record does not exist."""
+    claims = re.findall(
+        r"(?:没有|未|从未|不存在|不曾)(?:任何)?(?:登记|记录过|记录|存档|发生过|发生|存在|收到|签署|出现|见过|听过)[^，。！？；\n]*",
+        dialogue,
+    )
+    claims += re.findall(
+        r"(?:没有署名|未标注|未在现存记录中载明|从未听|从未[^，。！？；\n]{0,18}见过)[^，。！？；\n]*",
+        dialogue,
+    )
+    return [f"缺少支持不存在的依据：{claim[:80]}" for claim in claims
+            if not any(claim in source for source in sources)]
+
+
 def text_errors(world: World, player: str, action: Action, after: Facts, proposal: Proposal) -> list[str]:
     errors = []
     visible = world.public_facts(after, player)

@@ -22,6 +22,8 @@ python -m venv .venv
 
 校勘支线「缺失的一行」的玩法、记忆策略及 16 条离线对照见[艾琳的长期记忆](docs/eileen-memory.md)。[真实模型实验](docs/verification/eileen-memory-comparison/qwen-report.md)记录了 14 个延迟追问的对照、失败案例与优化前后用量。
 
+自由台词的证据约束、K01／T02 真实模型对照及误拒分析见[实验报告](docs/grounded-dialogue-final-20261226.md)。远程语义核验为实验功能，需设置环境变量 `NOVEL_SEMANTIC_REVIEW=1`，默认采用逐字核验。
+
 ```powershell
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m pip install -r requirements-semantic.txt
@@ -36,6 +38,10 @@ Copy-Item .env.example .env
 首次使用 BGE 会在 `runtime/hf-cache` 下载权重，后续复用模型缓存。若只需检查模型 API，使用 `--embedding char` 跳过权重下载。若接口不支持 `response_format`，配置 `NOVEL_JSON_MODE=0`，客户端仍校验响应 JSON。自备的本地 OpenAI 兼容服务也用 `remote`，只有环回地址可以配置 `NOVEL_ALLOW_NO_KEY=1`。 [BGE 中文模型说明](https://huggingface.co/BAAI/bge-small-zh-v1.5)
 
 本地演示由 Waitress 提供服务。需要独立部署时，用 `--host 0.0.0.0 --port 8000` 监听部署环境的网络，给 `--database` 配置持久目录。通过 HTTPS 反向代理访问时，加上 `--secure-cookie`。调用付费模型的服务应在私有网络中演示，或由部署环境限制访问。
+
+## 结题材料
+
+[结题报告](docs/final-report-20261226.md) · [演示讲稿与复现步骤](docs/final-demo-20261226.md) · [QLoRA 训练代码与实验结果](experiments/qlora_eileen/README.md)。微调适配器为实验产物，未接入默认游戏链路。
 
 ## 测试与实验
 

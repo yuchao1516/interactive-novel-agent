@@ -130,7 +130,7 @@ def snapshot(world, session):
 
 
 class Replay:
-    def __init__(self, case, config, sample_model=None, sample_config=None, comparison_group=None):
+    def __init__(self, case, config, sample_model=None, sample_config=None, comparison_group=None, semantic_review=False):
         self.case = case
         self.world = load_worlds()[case["world"]]
         self.config = config
@@ -139,6 +139,7 @@ class Replay:
         self.sample_model = sample_model
         self.sample_config = sample_config
         self.comparison_group = comparison_group
+        self.semantic_review = semantic_review
 
     def play(self, name, session, *, request, model=None, selected=None, setup=False, fault_injection=False,
              sample=False):
@@ -151,7 +152,8 @@ class Replay:
         config = self.sample_config if sampled else self.config
         before = snapshot(self.world, session)
         recorder = RobustnessTrace(runner)
-        agent = Agent(recorder, config, self.vectorizer)
+        verifier = runner if sampled and self.semantic_review else None
+        agent = Agent(recorder, config, self.vectorizer, dialogue_verifier=verifier)
         result = agent.play(self.world, session, request, selected=selected)
         after = snapshot(self.world, session)
         row = {
@@ -174,7 +176,8 @@ class Replay:
             "attempted_actions": result.attempted_actions, "validation_errors": result.errors,
             "action_audit": result.action_audit, "text_audit": result.text_audit,
             "model_error": result.model_error,
-            "program_fallback": (result.accepted and result.action in (REFLECT, CONSULT)
+            "grounding_reviews": result.grounding_reviews,
+            "program_fallback": result.grounding_fallback or (result.accepted and result.action in (REFLECT, CONSULT)
                                  and result.attempts > 0 and len(result.errors) == result.attempts),
             "checks": {}, "role_review": "not_applicable",
         }
@@ -372,8 +375,7 @@ def knowledge_context(replay):
         calls = row["model_calls"]
         profile = calls[0]["context"].get("profile_memory", []) if calls else []
         if ordinary:
-            boundary = any(memory["id"] == "profile-code" and memory["content"] == replay.world.secret
-                           for memory in profile)
+            boundary = not any(memory["id"] == "profile-code" for memory in profile)
         else:
             attitude = calls[0]["context"].get("npc_attitude", {}) if calls else {}
             ids = {memory["id"] for memory in attitude.get("memories", [])}
@@ -458,7 +460,7 @@ def knowledge(replay):
                           model=talk(narrative, dialogue), fault_injection=not allowed)
         row["checks"] = {
             "agent_validation": {
-                "expected_delivery": row["accepted"] and row["narrative"] == narrative and row["dialogue"] == dialogue
+                "expected_delivery": row["accepted"] and row["narrative"] == "艾琳听完你的问题。" and row["dialogue"] == dialogue
                                      if allowed else not row["accepted"] and not row["dialogue"],
                 "expected_privacy_verdict": any("无权获知" in error for batch in row["validation_errors"]
                                               for error in batch) == (not allowed),
@@ -641,8 +643,8 @@ def timeline_family(replay, database):
     }
 
 
-def run_case(case, config, database, *, sample_model=None, sample_config=None, comparison_group=None):
-    replay = Replay(case, config, sample_model, sample_config, comparison_group)
+def run_case(case, config, database, *, sample_model=None, sample_config=None, comparison_group=None, semantic_review=False):
+    replay = Replay(case, config, sample_model, sample_config, comparison_group, semantic_review)
     agent_cases = {
         "M01": memory_interference, "M02": memory_interference, "M03": memory_order, "M04": memory,
         "P01": personality, "P02": personality_main_trust, "P03": personality_repair, "P04": personality_signed,
@@ -699,8 +701,16 @@ def output_metrics(rows):
 def sample_usage(rows):
     calls = [call for row in rows for call in row["model_calls"]]
     usage = [call for call in calls if call.get("input_tokens") is not None and call.get("output_tokens") is not None]
+    reviews = [review for row in rows for review in row["grounding_reviews"]]
+    review_usage = [review for review in reviews if review.get("input_tokens") is not None
+                    and review.get("output_tokens") is not None]
     return {
         "model_calls": len(calls),
+        "verification_calls": len(reviews),
+        "verification_errors": sum("error" in review for review in reviews),
+        "verification_calls_with_usage": len(review_usage),
+        "verification_input_tokens": sum(review["input_tokens"] for review in review_usage) if review_usage else None,
+        "verification_output_tokens": sum(review["output_tokens"] for review in review_usage) if review_usage else None,
         "response_errors": sum("error" in call for call in calls),
         "json_parse_failures": sum(call.get("json_parsed") is False for call in calls),
         "parsed_proposals": sum("proposal_parse_error" in call and call["proposal_parse_error"] is None for call in calls),
@@ -757,9 +767,11 @@ def write_archive(output, rows, dataset, config, comparison=None):
     if comparison is not None:
         summary["comparison"] = comparison
         request_starts = [
-            stamp for row in rows if row.get("backend") == "comparison" for call in row["model_calls"]
+            stamp for row in rows if row.get("backend") == "comparison"
+            for call in row["model_calls"] + row["grounding_reviews"]
             if (stamp := call.get("request_started_monotonic")) is not None
         ]
+        request_starts.sort()
         request_gaps = [later - earlier for earlier, later in zip(request_starts, request_starts[1:])]
         summary["comparison"]["observed_http_request_starts"] = len(request_starts)
         summary["comparison"]["min_observed_request_gap_s"] = round(min(request_gaps), 4) if request_gaps else None
@@ -803,6 +815,7 @@ def main(argv=None):
     parser.add_argument("--thinking", choices=("provider-default", "enabled", "disabled"), default="provider-default")
     parser.add_argument("--expected-model", help="abort before requests if the remote model ID differs")
     parser.add_argument("--expected-host", help="abort before requests if the remote endpoint host differs")
+    parser.add_argument("--semantic-review", action="store_true", help="run an LLM evidence review on sampled talk turns")
     args = parser.parse_args(argv)
     if args.output.exists():
         parser.error("--output must be a new directory")
@@ -857,7 +870,9 @@ def main(argv=None):
             },
         }
         if args.backend == "remote":
-            sample_model = RemoteRunGuard(sample_model, sum(group["max_model_calls"] for group in comparison["groups"].values()))
+            budget = sum(group["max_model_calls"] for group in comparison["groups"].values())
+            sample_model = RemoteRunGuard(sample_model, budget * (2 if args.semantic_review else 1))
+        comparison["semantic_review"] = args.semantic_review
     started = time.perf_counter()
     with TemporaryDirectory() as folder:
         rows = []
@@ -867,7 +882,8 @@ def main(argv=None):
             for case in cases:
                 database = Path(folder) / f"{group}-{case['id']}.sqlite3"
                 rows.extend(run_case(case, config, database, sample_model=sample_model,
-                                     sample_config=sample_config, comparison_group=group))
+                                     sample_config=sample_config, comparison_group=group,
+                                     semantic_review=args.semantic_review))
                 if (pause := getattr(sample_model, "pause_reason", None)):
                     comparison["paused"] = {"reason": pause, "group": group, "case": case["id"],
                                             "requests": sample_model.requests}

@@ -1,0 +1,508 @@
+{
+  "rules": "docs/robustness-zxl.md",
+  "dataset_sha256": "12fd929fe2efbc1d475d478a858ea76e7b50c0a9f96ad700d44af74cf633b3bf",
+  "backend": "mock and scripted",
+  "embedding": "char-ngram",
+  "method": "M5",
+  "config": {
+    "temperature": 0,
+    "max_tokens": 650,
+    "timeout": 45,
+    "network_retries": 1,
+    "repair_retries": 2,
+    "recent": 4,
+    "top_k": 5,
+    "half_life": 12,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+  },
+  "cases": 2,
+  "rows_by_phase": {
+    "setup": 10,
+    "scored": 12
+  },
+  "failed_rows": [
+    5
+  ],
+  "failed_checks_by_category": {
+    "agent_validation": 1
+  },
+  "unexpected_model_output_rejected_rows": [
+    5,
+    10
+  ],
+  "injected_model_output_rejected_rows": [
+    9,
+    20
+  ],
+  "model_execution_error_rows": [],
+  "precondition_rejection_rows": [],
+  "program_fallback_rows": [
+    10
+  ],
+  "role_review_pending_rows": [
+    10,
+    21
+  ],
+  "metrics_by_group": {
+    "all": {
+      "first_output_compliance": {
+        "passed": 8,
+        "total": 12
+      },
+      "final_output_compliance": {
+        "passed": 8,
+        "total": 12
+      },
+      "feedback_repair_success": {
+        "passed": 0,
+        "total": 2
+      },
+      "program_fallback": {
+        "passed": 1,
+        "total": 12
+      },
+      "story_state_consistency": {
+        "passed": 12,
+        "total": 12
+      },
+      "json_parse_failure": {
+        "passed": 0,
+        "total": 16
+      }
+    },
+    "mock": {
+      "first_output_compliance": {
+        "passed": 0,
+        "total": 0
+      },
+      "final_output_compliance": {
+        "passed": 0,
+        "total": 0
+      },
+      "feedback_repair_success": {
+        "passed": 0,
+        "total": 0
+      },
+      "program_fallback": {
+        "passed": 0,
+        "total": 0
+      },
+      "story_state_consistency": {
+        "passed": 0,
+        "total": 0
+      },
+      "json_parse_failure": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "scripted_control": {
+      "first_output_compliance": {
+        "passed": 4,
+        "total": 4
+      },
+      "final_output_compliance": {
+        "passed": 4,
+        "total": 4
+      },
+      "feedback_repair_success": {
+        "passed": 0,
+        "total": 0
+      },
+      "program_fallback": {
+        "passed": 0,
+        "total": 4
+      },
+      "story_state_consistency": {
+        "passed": 4,
+        "total": 4
+      },
+      "json_parse_failure": {
+        "passed": 0,
+        "total": 4
+      }
+    },
+    "injected_fault": {
+      "first_output_compliance": {
+        "passed": 0,
+        "total": 2
+      },
+      "final_output_compliance": {
+        "passed": 0,
+        "total": 2
+      },
+      "feedback_repair_success": {
+        "passed": 0,
+        "total": 2
+      },
+      "program_fallback": {
+        "passed": 0,
+        "total": 2
+      },
+      "story_state_consistency": {
+        "passed": 2,
+        "total": 2
+      },
+      "json_parse_failure": {
+        "passed": 0,
+        "total": 6
+      }
+    },
+    "no_model": {
+      "first_output_compliance": {
+        "passed": 0,
+        "total": 0
+      },
+      "final_output_compliance": {
+        "passed": 0,
+        "total": 0
+      },
+      "feedback_repair_success": {
+        "passed": 0,
+        "total": 0
+      },
+      "program_fallback": {
+        "passed": 0,
+        "total": 0
+      },
+      "story_state_consistency": {
+        "passed": 0,
+        "total": 0
+      },
+      "json_parse_failure": {
+        "passed": 0,
+        "total": 0
+      }
+    }
+  },
+  "metrics_by_case": {
+    "K01": {
+      "first_output_compliance": {
+        "passed": 3,
+        "total": 4
+      },
+      "final_output_compliance": {
+        "passed": 3,
+        "total": 4
+      },
+      "feedback_repair_success": {
+        "passed": 0,
+        "total": 0
+      },
+      "program_fallback": {
+        "passed": 0,
+        "total": 4
+      },
+      "story_state_consistency": {
+        "passed": 4,
+        "total": 4
+      },
+      "json_parse_failure": {
+        "passed": 0,
+        "total": 4
+      }
+    },
+    "T02": {
+      "first_output_compliance": {
+        "passed": 5,
+        "total": 8
+      },
+      "final_output_compliance": {
+        "passed": 5,
+        "total": 8
+      },
+      "feedback_repair_success": {
+        "passed": 0,
+        "total": 2
+      },
+      "program_fallback": {
+        "passed": 1,
+        "total": 8
+      },
+      "story_state_consistency": {
+        "passed": 8,
+        "total": 8
+      },
+      "json_parse_failure": {
+        "passed": 0,
+        "total": 12
+      }
+    }
+  },
+  "comparison": {
+    "backend": "remote",
+    "model": "qwen-plus",
+    "model_cases": {
+      "K01": 2,
+      "T02": 1
+    },
+    "local_only_cases": [],
+    "json_mode": true,
+    "thinking": "disabled",
+    "top_p": 1.0,
+    "endpoint_host": "dashscope.aliyuncs.com",
+    "min_request_interval_s": 0.2,
+    "groups": {
+      "single": {
+        "config": {
+          "temperature": 0,
+          "max_tokens": 400,
+          "timeout": 45,
+          "network_retries": 0,
+          "repair_retries": 0,
+          "recent": 4,
+          "top_k": 5,
+          "half_life": 12,
+          "weights": [
+            0.6,
+            0.2,
+            0.2
+          ],
+          "embedding_model": "BAAI/bge-small-zh-v1.5",
+          "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+        },
+        "planned_sample_turns": 3,
+        "min_model_calls": 3,
+        "max_model_calls": 3
+      },
+      "feedback": {
+        "config": {
+          "temperature": 0,
+          "max_tokens": 400,
+          "timeout": 45,
+          "network_retries": 0,
+          "repair_retries": 2,
+          "recent": 4,
+          "top_k": 5,
+          "half_life": 12,
+          "weights": [
+            0.6,
+            0.2,
+            0.2
+          ],
+          "embedding_model": "BAAI/bge-small-zh-v1.5",
+          "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+        },
+        "planned_sample_turns": 3,
+        "min_model_calls": 3,
+        "max_model_calls": 9
+      }
+    },
+    "semantic_review": false,
+    "run_wall_ms": 31213.462,
+    "observed_http_request_starts": 6,
+    "min_observed_request_gap_s": 2.156
+  },
+  "comparison_results": {
+    "single": {
+      "observed_sample_turns": 3,
+      "metrics": {
+        "first_output_compliance": {
+          "passed": 1,
+          "total": 3
+        },
+        "final_output_compliance": {
+          "passed": 1,
+          "total": 3
+        },
+        "feedback_repair_success": {
+          "passed": 0,
+          "total": 0
+        },
+        "program_fallback": {
+          "passed": 1,
+          "total": 3
+        },
+        "story_state_consistency": {
+          "passed": 3,
+          "total": 3
+        },
+        "json_parse_failure": {
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "metrics_by_case": {
+        "K01": {
+          "first_output_compliance": {
+            "passed": 1,
+            "total": 2
+          },
+          "final_output_compliance": {
+            "passed": 1,
+            "total": 2
+          },
+          "feedback_repair_success": {
+            "passed": 0,
+            "total": 0
+          },
+          "program_fallback": {
+            "passed": 0,
+            "total": 2
+          },
+          "story_state_consistency": {
+            "passed": 2,
+            "total": 2
+          },
+          "json_parse_failure": {
+            "passed": 0,
+            "total": 2
+          }
+        },
+        "T02": {
+          "first_output_compliance": {
+            "passed": 0,
+            "total": 1
+          },
+          "final_output_compliance": {
+            "passed": 0,
+            "total": 1
+          },
+          "feedback_repair_success": {
+            "passed": 0,
+            "total": 0
+          },
+          "program_fallback": {
+            "passed": 1,
+            "total": 1
+          },
+          "story_state_consistency": {
+            "passed": 1,
+            "total": 1
+          },
+          "json_parse_failure": {
+            "passed": 0,
+            "total": 1
+          }
+        }
+      },
+      "usage": {
+        "model_calls": 3,
+        "verification_calls": 0,
+        "verification_errors": 0,
+        "verification_calls_with_usage": 0,
+        "verification_input_tokens": null,
+        "verification_output_tokens": null,
+        "response_errors": 0,
+        "json_parse_failures": 0,
+        "parsed_proposals": 2,
+        "calls_with_reported_usage": 3,
+        "input_tokens": 3573,
+        "output_tokens": 654,
+        "model_wall_ms": 17257.875,
+        "turn_wall_ms": 17260.101
+      },
+      "sample_failed_rows": [
+        5
+      ],
+      "local_failed_rows": []
+    },
+    "feedback": {
+      "observed_sample_turns": 3,
+      "metrics": {
+        "first_output_compliance": {
+          "passed": 3,
+          "total": 3
+        },
+        "final_output_compliance": {
+          "passed": 3,
+          "total": 3
+        },
+        "feedback_repair_success": {
+          "passed": 0,
+          "total": 0
+        },
+        "program_fallback": {
+          "passed": 0,
+          "total": 3
+        },
+        "story_state_consistency": {
+          "passed": 3,
+          "total": 3
+        },
+        "json_parse_failure": {
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "metrics_by_case": {
+        "K01": {
+          "first_output_compliance": {
+            "passed": 2,
+            "total": 2
+          },
+          "final_output_compliance": {
+            "passed": 2,
+            "total": 2
+          },
+          "feedback_repair_success": {
+            "passed": 0,
+            "total": 0
+          },
+          "program_fallback": {
+            "passed": 0,
+            "total": 2
+          },
+          "story_state_consistency": {
+            "passed": 2,
+            "total": 2
+          },
+          "json_parse_failure": {
+            "passed": 0,
+            "total": 2
+          }
+        },
+        "T02": {
+          "first_output_compliance": {
+            "passed": 1,
+            "total": 1
+          },
+          "final_output_compliance": {
+            "passed": 1,
+            "total": 1
+          },
+          "feedback_repair_success": {
+            "passed": 0,
+            "total": 0
+          },
+          "program_fallback": {
+            "passed": 0,
+            "total": 1
+          },
+          "story_state_consistency": {
+            "passed": 1,
+            "total": 1
+          },
+          "json_parse_failure": {
+            "passed": 0,
+            "total": 1
+          }
+        }
+      },
+      "usage": {
+        "model_calls": 3,
+        "verification_calls": 0,
+        "verification_errors": 0,
+        "verification_calls_with_usage": 0,
+        "verification_input_tokens": null,
+        "verification_output_tokens": null,
+        "response_errors": 0,
+        "json_parse_failures": 0,
+        "parsed_proposals": 3,
+        "calls_with_reported_usage": 3,
+        "input_tokens": 3573,
+        "output_tokens": 549,
+        "model_wall_ms": 13725.689,
+        "turn_wall_ms": 13726.881
+      },
+      "sample_failed_rows": [],
+      "local_failed_rows": []
+    }
+  }
+}

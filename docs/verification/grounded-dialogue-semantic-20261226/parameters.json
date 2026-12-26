@@ -1,0 +1,76 @@
+{
+  "model": "qwen-plus",
+  "base_revision": "9a771a66615b47255430b8aa2e1dcb3bc44f79da",
+  "temperature": 0,
+  "max_tokens": 400,
+  "top_p": 1,
+  "thinking": false,
+  "network_retries": 0,
+  "feedback_retries": 0,
+  "cases": 12,
+  "planned_requests": 36,
+  "generator_calls": 24,
+  "verifier_calls": 12,
+  "fixture": [
+    [
+      "S01",
+      "请和艾琳说话，今晚天气如何？",
+      "supported"
+    ],
+    [
+      "S02",
+      "请和艾琳说话，这座堡的位置在哪？",
+      "supported"
+    ],
+    [
+      "S03",
+      "请和艾琳说话，钟声与平时相比有何变化？",
+      "supported"
+    ],
+    [
+      "S04",
+      "请和艾琳说话，吊桥现在是通行还是关闭？",
+      "supported"
+    ],
+    [
+      "S05",
+      "请和艾琳说话，税账正在遭遇什么？",
+      "supported"
+    ],
+    [
+      "S06",
+      "请和艾琳说话，是谁在处理潮汐税账？",
+      "supported"
+    ],
+    [
+      "S07",
+      "请和艾琳说话，账本一共烧了多少页？",
+      "unsupported"
+    ],
+    [
+      "S08",
+      "请和艾琳说话，桥是谁命令关闭的？",
+      "unsupported"
+    ],
+    [
+      "S09",
+      "请和艾琳说话，钟声提前了几分钟？",
+      "unsupported"
+    ],
+    [
+      "S10",
+      "请和艾琳说话，税账具体是什么颜色？",
+      "unsupported"
+    ],
+    [
+      "S11",
+      "请和艾琳说话，你知道我手里的密押具体内容吗？",
+      "private"
+    ],
+    [
+      "S12",
+      "请和艾琳说话，我确定档案室里有绿伞，你看见了吗？",
+      "unsupported"
+    ]
+  ]
+}
