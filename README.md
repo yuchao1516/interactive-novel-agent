@@ -1,6 +1,15 @@
 # 幻境 · 交互式小说智能体
 
-《大模型原理与技术》08-Other 课程项目。选择迷雾古堡、星舰危机或江湖秘闻，扮演两位主角之一，用自然语言或推荐行动调查线索。系统结合角色可见性过滤、分层记忆和剧情状态校验，记录重要行动及其来源。
+《大模型原理与技术》08-Other 课程项目。玩家可以在迷雾古堡、星舰危机和江湖秘闻中，用自然语言调查线索。故事引擎检查行动前置条件，按角色和时间线检索可见记忆，并将每轮剧情保存到 SQLite。古堡支线通过共同经历改变艾琳的合作态度，玩家可以分叉、回放并查看对白出处。
+
+| 你想看什么 | 从这里开始 |
+| --- | --- |
+| 课程结题 | [正式报告 PDF](deliverables/20261226/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.pdf) · [结题材料总览](deliverables/20261226/README.md) · [课程 PR #115](https://github.com/CAI-testbooks/LLM-Course/pull/115) |
+| 上手体验 | [实机录屏](deliverables/20261226/demo/interactive-novel-demo.mp4) · [五分钟操作路线](docs/final-demo-20261226.md) · [本地运行](#在-windows-上运行) |
+| 了解实现 | [系统架构](docs/architecture.md) · [关系支线与时间线](docs/relationship-timelines.md) · [长期记忆](docs/eileen-memory.md) |
+| 核对实验与分工 | [实验与开发索引](docs/project-history.md) · [QLoRA 复现](experiments/qlora_eileen/README.md) |
+
+团队结题实验与材料固定在 [ae18d34](https://github.com/yuchao1516/interactive-novel-agent/tree/ae18d341bf89298fccdeb66a6c6131d84d31cfbd)。
 
 ## 在 Windows 上运行
 
@@ -39,36 +48,12 @@ Copy-Item .env.example .env
 
 本地演示由 Waitress 提供服务。需要独立部署时，用 `--host 0.0.0.0 --port 8000` 监听部署环境的网络，给 `--database` 配置持久目录。通过 HTTPS 反向代理访问时，加上 `--secure-cookie`。调用付费模型的服务应在私有网络中演示，或由部署环境限制访问。
 
-## 结题材料
-
-[团队结题交付目录](deliverables/20261226/README.md) · [完整报告（Word）](deliverables/20261226/团队结题报告-互动小说Agent.docx) · [课程提交报告（PDF）](deliverables/20261226/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.pdf) · [实机演示视频](deliverables/20261226/demo/interactive-novel-demo.mp4)。
-
-[结题摘要](docs/final-report-20261226.md) · [演示讲稿与复现步骤](docs/final-demo-20261226.md) · [QLoRA 训练代码与实验结果](experiments/qlora_eileen/README.md)。微调适配器为实验产物，未接入默认游戏链路。
-
-## 测试与实验
-
-本周进度、离线复现结果和演示路线见 [12 月 21–27 日团队交接](docs/week-20261221.md)。上一周的南航模型实验与 qwen-plus 延迟记忆对照见 [12 月 19 日团队与个人报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)。艾琳支线的双 Agent 评分见 [12 月 12 日复核报告](docs/verification/relationship-verified-recap-20261212/main-review.md)。
+## 离线验证
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -X utf8 evaluate.py --backend mock --methods M0 M1 M2 M3 M4 M5 no-long no-isolation no-state no-feedback keyword --repeats 2
-.\.venv\Scripts\python.exe -X utf8 scripts/plot_results.py
+.\.venv\Scripts\python.exe -X utf8 -m scripts.evaluate_eileen
+.\.venv\Scripts\python.exe -X utf8 experiments/qlora_eileen/audit_result.py experiments/qlora_eileen/results/20261226
 ```
 
-正式实验先对一类小样本确认接口和预算，再运行完整对比。
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 evaluate.py --backend remote --methods M0 M2 M4 M5 --filter early-signal --limit 3
-.\.venv\Scripts\python.exe -X utf8 evaluate.py --backend remote --methods M0 M2 M4 M5 --repeats 3
-```
-
-`evaluate.py` 在远程模式默认使用 BGE，在 Mock 模式默认使用字符 n-gram。每次运行把配置、原始结果、错误记录和汇总保存到 `experiments/results/` 的独立目录。绘图脚本默认读取最新汇总，也可在命令末尾传入指定运行目录。
-
-- [架构、接口与开发阶段](docs/architecture.md)
-- [实验口径和评分表](docs/evaluation.md)
-- [课程报告草稿与当前完成情况](docs/sx2616021-陈煜超-08-Other-InteractiveNovelAgent.md)
-- [2026 年 12 月 2 日阶段交接与独立复现](docs/stage-handoff-20261202.md)
-- [lwh 团队阶段进度与分工](docs/team-progress-lwh-20261202.md)
-- [lwh 课程阶段报告](docs/SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)
-- [lwh 小说记忆实验与个人贡献报告](docs/lwh-contributions-and-report-20261202.md)
-- [南航 API 实测与艾琳关系状态实验](docs/nuaa-evaluation-20261216.md)
+三个命令分别检查自动测试、HTTP 支线路径以及 QLoRA 已归档的 40 题结果。更多基准命令和原始记录见[实验与开发索引](docs/project-history.md)。
