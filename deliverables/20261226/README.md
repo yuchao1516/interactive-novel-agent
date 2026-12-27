@@ -1,41 +1,19 @@
-# 2026 年 12 月 26 日团队结题材料
+# 团队结题交付
 
-《大模型原理与技术》课程 08-Other，基于角色记忆与剧情状态约束的交互式小说模拟系统设计与实现。团队成员陈煜超 SX2616021、刘文惠 SX2616048、张兴磊 SX2616022。
+《大模型原理与技术》08-Other · 幻境互动小说智能体。结题代码与实验固定在 [ae18d34](https://github.com/yuchao1516/interactive-novel-agent/tree/ae18d341bf89298fccdeb66a6c6131d84d31cfbd)。课程材料汇总见 [PR #115](https://github.com/CAI-testbooks/LLM-Course/pull/115)。
 
-## 报告与展示
+| 阅读顺序 | 材料 |
+| --- | --- |
+| 先读报告 | [正式 PDF](SX2616048-刘文惠-08-Other-InteractiveNovelAgent.pdf) · [Markdown 源文](report.md) · [Word 文档](团队结题报告-互动小说Agent.docx) |
+| 看系统演示 | [Mock 实机录屏](demo/interactive-novel-demo.mp4) · [操作路线](../../docs/final-demo-20261226.md) · [图表与界面截图](figures/) · [录屏记录](demo/demo-evidence.json) |
+| 查真实模型结果 | [自由台词配对](../../docs/grounded-dialogue-final-20261226.md) · [南航定向复测与逐轮文件](evaluation/nuaa-targeted-20261226/) · [角色评分材料及口径](evaluation/role-review/README.md) |
+| 查微调材料 | [Notebook、数据和适配器](../../experiments/qlora_eileen/README.md) · [训练日志和 40 题对照](../../experiments/qlora_eileen/results/20261226/) |
+| 本地复现 | [安装和启动](../../README.md#在-windows-上运行) · [离线验证](../../README.md#离线验证) · [实验与开发索引](../../docs/project-history.md) |
 
-- [完整 Word 报告](团队结题报告-互动小说Agent.docx)，约 2.91 万汉字，含 12 章、17 张实机图与实验图表。
-- [正式课程提交 PDF](SX2616048-刘文惠-08-Other-InteractiveNovelAgent.pdf)。提交至老师仓库 `LLM-Course-Assignments-2026/08-Others/submissions/`，更新原团队 PR #115。
-- [报告 Markdown 源文](report.md)，供团队继续编辑，图片采用本目录相对路径。
-- [实机录屏 MP4](demo/interactive-novel-demo.mp4)。Mock 后端实际游戏操作，展示立约、平行时间线、共同经历、重校、存档恢复和诊断。[演示证据](demo/demo-evidence.json)
-- [现场演示说明](../../docs/final-demo-20261226.md)与[图表截图](figures/) 。
+| 成员 | 主要贡献 |
+| --- | --- |
+| 陈煜超（SX2616021） | 完成项目原型、南航模型接入、关系状态实验与结题复测，整理完整报告、图表与实机录屏。[PR #1](https://github.com/yuchao1516/interactive-novel-agent/pull/1) · [PR #7](https://github.com/yuchao1516/interactive-novel-agent/pull/7) · [PR #14](https://github.com/yuchao1516/interactive-novel-agent/pull/14) |
+| 刘文惠（SX2616048） | 实现艾琳支线、长期记忆与自由台词证据核验，完成延迟追问和知识边界对照、QLoRA 训练及课程报告整理。[PR #6](https://github.com/yuchao1516/interactive-novel-agent/pull/6) · [PR #9](https://github.com/yuchao1516/interactive-novel-agent/pull/9) · [PR #13](https://github.com/yuchao1516/interactive-novel-agent/pull/13) |
+| 张兴磊（SX2616022） | 设计星舰回归与剧情一致性测试，扩充到长期记忆、角色一致性、知识边界和时间线隔离，并完成南航模型对照。[PR #5](https://github.com/yuchao1516/interactive-novel-agent/pull/5) · [PR #8](https://github.com/yuchao1516/interactive-novel-agent/pull/8) · [PR #12](https://github.com/yuchao1516/interactive-novel-agent/pull/12) |
 
-## 补充实验
-
-- [南航 API 结题定向复跑汇总](evaluation/nuaa-targeted-20261226/summary.json)，使用 deepseek-v4.1-flash，K01 与 T02 共 6 次 HTTP 请求，single 与 feedback 各 3 个自然模型计分回合，程序最终判定合规均为 3/3。没有触发修正，无独立语义判定。原始回合及失败、用量记录均保存在同一目录。
-- [匿名角色评分材料](evaluation/role-review/README.md)，一次 AI 辅助复核共 15 个有效样本，1 个缺失台词。两份真人独立评分表留待队员实际填写。
-- [QLoRA 归档结果](../../experiments/qlora_eileen/results/20261226/report.md)，无证据拒答 0/20 → 20/20，有证据引用和答案同时正确 9/20 → 8/20，适配器未部署至默认游戏。
-
-## 剩余需团队确认的事项
-
-两名真人评分者须独立填表并共同复核分歧；张兴磊此前真实调用的完整原始文件由作者确认并补交。课程报告中的成员贡献、课程组队情况以及最终提交由三名成员确认。老师仓库的课程 PR 由有权限的提交人刘文惠更新。
-
-## 可复制的课程 PR 文案
-
-标题：`[最终作业] SX2616048 刘文惠 - Other - 基于角色记忆与剧情状态约束的交互式小说模拟系统（团队）`
-
-独立代码仓库：https://github.com/yuchao1516/interactive-novel-agent
-
-Demo：[结题实机录屏与复现材料](https://github.com/yuchao1516/interactive-novel-agent/tree/main/deliverables/20261226)
-
-团队成员：陈煜超（SX2616021）、刘文惠（SX2616048）、张兴磊（SX2616022）。本 PR 为团队综合作业结题版。
-
-主要成果：
-
-- 实现包含古堡、星舰、江湖原创世界的互动小说 Agent，支持角色可见性、分层记忆、状态校验、反馈修正、SQLite 存读档和网页交互。
-- 实现艾琳长期记忆、证据溯源和分支态度演化，16 条离线 HTTP 路线及 84 项自动测试通过。
-- 完成多阶段模型评测、独立鲁棒性用例和自由台词证据核验实验，补充南航真实 API 定向回归，保留误拒、漏检与成本记录。
-- 完成原创数据 QLoRA 实验，公开数据、配置、适配器与逐题结果。微调结果存在有证据题过度拒答，报告分析其局限。
-- 提交 PDF 完整报告、实机录屏、实验图表与复现入口。
-
-自评得分点：过程性迭代（PR 历史及多人工作）、项目完整性与复现性（在线/离线运行、测试及原始记录）、技术深度与创新（Agent、RAG、证据与时间线、QLoRA）、报告质量（完整图文报告）、Demo（实际操作录屏）。未完成独立真人双人盲评，相关 AI 辅助评分单列。课程最终成绩以教师评定为准。
+角色评分、实验边界及后续工作见[完整报告第 11、12 章](report.md)。开发和材料整理有 Codex 辅助。
