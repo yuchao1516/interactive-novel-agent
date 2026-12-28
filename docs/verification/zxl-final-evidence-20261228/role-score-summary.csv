@@ -1,0 +1,8 @@
+study,attribution,method,samples,scored,personality_sum,knowledge_sum
+robustness-20261221,free_text,feedback,3,3,5,2
+robustness-20261221,free_text,single,3,3,5,3
+robustness-20261221,menu_choice,feedback,10,10,15,20
+robustness-20261221,menu_choice,single,10,10,15,20
+story-20261216,delivered_dialogue,M0,4,3,5,3
+story-20261216,delivered_dialogue,M4,4,3,4,2
+story-20261216,delivered_dialogue,M5,4,4,7,1

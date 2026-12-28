@@ -18,6 +18,7 @@
 | 角色长期记忆 | [支线设计](eileen-memory.md) · [14 题延迟追问](verification/eileen-memory-comparison/qwen-report.md) · [早期双 Agent 评分](verification/relationship-verified-recap-20261212/main-review.md) |
 | 鲁棒性与自由台词 | [16 例鲁棒性套件](robustness-zxl.md) · [南航阶段评测](robustness-zxl-real-evaluation-20261221.md) · [qwen-plus 台词实验](grounded-dialogue-final-20261226.md) · [结题定向回归与原始记录](../deliverables/20261226/evaluation/nuaa-targeted-20261226/summary.json) |
 | QLoRA | [Notebook、数据和复现](../experiments/qlora_eileen/README.md) · [40 题结果及退步案例](../experiments/qlora_eileen/results/20261226/report.md) |
+| 张兴磊结题后补充 | [12 月 16 日 650／2048 基线、12 月 21 日真实对照、AI 辅助单评及离线核验](verification/zxl-final-evidence-20261228/README.md) · [课程材料交接](verification/zxl-final-evidence-20261228/handoff.md) |
 
 交接和阶段报告见[团队周交接](week-20261221.md)、[陈煜超](sx2616021-陈煜超-08-Other-InteractiveNovelAgent.md)、[刘文惠阶段汇总](SX2616048-刘文惠-08-Other-InteractiveNovelAgent.md)、[刘文惠早期进度](team-progress-lwh-20261202.md)、[张兴磊阶段进度](team-progress-zxl-20261209.md)。正式结题文件见[团队交付目录](../deliverables/20261226/README.md)。
 
