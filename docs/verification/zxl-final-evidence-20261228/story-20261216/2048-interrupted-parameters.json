@@ -1,0 +1,40 @@
+{
+  "run_id": "remote-20261216T024803595869Z",
+  "recorded_parameters": {
+    "status": "partial",
+    "backend": "remote",
+    "model": "deepseek-v4.1-flash",
+    "embedding": "char-ngram",
+    "seed": 42,
+    "methods": [
+      "M0",
+      "M4",
+      "M5"
+    ],
+    "repeats": 1,
+    "fixture_sha256": "a52cc7210f0dd424d525ae3d73631bf0626bcd7e5b5207754a8d887b2ccfd77c",
+    "parameters": {
+      "temperature": 0,
+      "max_tokens": 2048,
+      "timeout": 45,
+      "network_retries": 0,
+      "repair_retries": 2,
+      "recent": 4,
+      "top_k": 5,
+      "half_life": 12,
+      "weights": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "embedding_model": "BAAI/bge-small-zh-v1.5",
+      "embedding_revision": "26478543676740eb665f803ca07f3f7f478857c8"
+    },
+    "suite": "story-zxl",
+    "setup_model": "mock-rules-v1",
+    "recorded_turns": 10
+  },
+  "remote_requests": 10,
+  "network_retries_configured": 0,
+  "run_elapsed_ms": 52035.838
+}
